@@ -22,11 +22,11 @@ Goal: prove headless runs, deterministic replays, and a scripted plan executing 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| S1 | Build OpenRA `bleed` + Mod SDK locally; run a stock Red Alert skirmish | – | | todo | |
+| S1 | Build OpenRA `bleed` + Mod SDK locally; run a stock Red Alert skirmish | – | Akezhan | done | bleed `b70cab2` + Mod SDK repointed to the same commit; .NET 10 (`brew install dotnet@10`). Run `./utility.sh --update-mod release-20250330 --apply --yes` on the SDK. Notes: `openra-spike/S1-notes.md` |
 | S2 | Run an AI-vs-AI skirmish on a dedicated server, no graphics | S1 | | todo | |
 | S3 | Port the Null platform from `yxc20089/OpenRA` so the game runs fully headless | S1 | | todo | |
 | S4 | Patch the tick loop to run uncapped (target >2× real time) | S3 | | todo | |
-| S5 | Dockerfile for the headless runner (.NET 8 + Lua) | S3 | | todo | |
+| S5 | Dockerfile for the headless runner (.NET 10 + Lua — bleed targets net10.0) | S3 | | todo | |
 | S6 | Hand-write a Lua script: 4 squads move to waypoints and attack on stock RA units | S1 | | todo | |
 | S7 | Add one trigger to the S6 script: squad below 40% strength retreats | S6 | | todo | |
 | S8 | Determinism check: same script + seed run twice gives an identical replay/sync hash | S4, S6 | | todo | |
@@ -94,7 +94,7 @@ Day 5      S10 together → go / no-go
 | R1 | Battle entry point: load map + 2 plans + seed, start with no lobby | S10 | | todo | |
 | R2 | On game over, write a result JSON (winner, army value % per side, duration) and exit | R1, M11 | | todo | |
 | R3 | Save replay file + map alongside the result | R1 | | todo | |
-| R4 | Production Docker image for the runner, with the image digest stored per battle | R1, S5 | | todo | |
+| R4 | Production Docker image (.NET 10) for the runner, with the image digest stored per battle | R1, S5 | | todo | |
 | R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | | todo | |
 
 ## Phase 2 — Plan protocol & executor 🔸 Q14

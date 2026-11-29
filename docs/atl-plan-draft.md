@@ -69,6 +69,10 @@ Reports in [`engine-research/`](engine-research/):
 - [`rts-engines.md`](engine-research/rts-engines.md) — survey: OpenRA, 0 A.D., MicroRTS, Spring/Recoil, Wesnoth, SC2, etc.
 - [`doom-hamburger.md`](engine-research/doom-hamburger.md) — Doom/ViZDoom (rejected as a base), Hamburger Hill (closed-source inspiration), build-your-own options.
 
+## Progress
+
+- [x] **S1** — OpenRA `bleed` (`b70cab2`) + Mod SDK build locally on .NET 10; stock Red Alert skirmish vs AI runs (Akezhan, 2026-11-29). Note: `bleed` targets **.NET 10**, not .NET 8. See [`atl-work-split.md`](atl-work-split.md).
+
 ## TBD
 
 Recommendations from the session are noted; none are decided.
