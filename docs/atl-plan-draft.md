@@ -79,7 +79,7 @@ Recommendations from the session are noted; none are decided.
 
 - **Q14 — Tech stack.** _Suggested:_ OpenRA fork with a Lua plan executor (C# only where needed) + a Python harness that builds the prompt, calls the LLM, validates the JSON plan and launches the headless battle in Docker. Keep the plan protocol engine-agnostic.
 - **Q15 — Scale of the first battle.** _Suggested:_ one map ~64–96 cells, Germany vs USA, ~6 unit types per side (rifle squad, MG team, AT team, medium tank, heavy tank/tank destroyer, howitzer), no economy, armies bought from a points budget.
-- **Q33 — 1-week OpenRA spike before committing.** _Suggested exit criteria:_ headless in Docker at >2× real time; same plan + seed → identical replay twice; a hand-written 4-squad plan with a "below 40% retreat" trigger visibly executes. Fall back to an own sim if it fails.
+- **Q33 — 1-week OpenRA spike before committing.** _Suggested exit criteria:_ Run a trigger-enabled fixture twice in headless Docker at >2× real time. Verify that the trigger fires and that both runs yield the same result and sync hash. Render the actual replay to MP4. Agree before the spike whether the replay files must also match byte for byte. Fall back to an own sim if it fails.
 - **Q34 — Fog of war during the battle.** _Suggested:_ units see only their line of sight once the battle runs, so "enemy spotted" triggers mean something.
 - **Q35 — Replay format.** _Suggested:_ MP4 video with an auto-camera for v1; web replay viewer later.
 - **Q36 — Art.** _Suggested:_ placeholder sprites for the spike and MVP; decide production art (outsourced or AI-assisted) after the spike.
@@ -91,3 +91,10 @@ Recommendations from the session are noted; none are decided.
 - Testing the same models on user-written prompts.
 - MCP endpoint so external agents can join battles.
 - Frontier-model headline fights once the budget allows.
+
+
+## First integration milestone
+
+Before the full card, run one internal fight from scenario approval through plan publication, one official battle, replay premiere, result publication, and test settlement. Use a shared versioned fixture to develop the engine, pipeline, and website in parallel, then use real inputs and outputs for acceptance.
+
+Run the official battle privately after plan publication and stage the replay and result for the scheduled premiere. Close betting when the replay and result are released. Before the dry run, decide how to settle draws, pools with no winning bets, and postponements across the weekly reset. Verify that retrying settlement cannot duplicate payouts or refunds.
