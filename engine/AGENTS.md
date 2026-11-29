@@ -13,18 +13,41 @@ Source of truth — read the relevant parts, don't duplicate them here:
 - [`../docs/atl-plan-review.md`](../docs/atl-plan-review.md) — team review of the plan
 - [`../docs/engine-research/openra-fit.md`](../docs/engine-research/openra-fit.md) — why OpenRA, mod/asset approach, plan-executor options, MVP scope and risks
 
-## Gate: Phase 0 spike
+## Phase 0 spike: in review — recommendation GO on OpenRA
 
-Phase 1 formally starts after **S10 (go/no-go on OpenRA)**. Check S-task status in the work split first. Spike state as of 2026-11-29:
+Write-up: [`../docs/engine-research/spike-writeup.md`](../docs/engine-research/spike-writeup.md). All 3 exit criteria PASS; **GO is a recommendation pending Akezhan's confirmation** (S10 = in review).
 
-| Task | Status | Key result |
-|---|---|---|
-| S1 build | done | OpenRA `bleed` @ `b70cab2` + Mod SDK build on **.NET 10**; stock RA skirmish works |
-| S2 dedicated AI-vs-AI | done | Bots-only game on a dedicated server, no engine changes (lobby driver + spectator client) |
-| S3 headless (Null platform) | done | `Game.Platform=Null` + `Launch.Bots/MaxTicks/ExitOnGameOver`; branch `headless-null-platform` @ `7ae02fdfc6` in `openra-spike/OpenRA-headless` (local only) |
-| S4–S10 | todo | uncapped speed, Docker, Lua squads + trigger, determinism, MP4, write-up |
+| Task | Status | Result | Branch / location (all local, unpushed) |
+|---|---|---|---|
+| S1 | done | bleed `b70cab2` + Mod SDK on .NET 10 | `openra-spike/OpenRA`, `OpenRAModSDK` |
+| S2 | done | bots-only game on a dedicated server, stock engine | `openra-spike/S2/` |
+| S3 | done | Null platform + `Launch.Bots/MaxTicks/ExitOnGameOver` | `headless-null-platform` @ `7ae02fdfc6` |
+| S4 | done | `Launch.Uncapped` ≈120–130× real time, hashes unchanged | `s4-uncapped` @ `ad95daed33` |
+| S5 | done | .NET 10 Docker image, arm64 + amd64, ~106 MB | `s5-docker` @ `6fd30cf7f6` |
+| INT | done | `Launch.Seed` + deterministic game-over exit | `spike-integration` @ `e78ad85be6` |
+| S6 | done | Lua `PLAN` executor, 4 squads (log-verified; human visual check pending) | `openra-spike/S6/` |
+| S7 | done | data-driven 40% retreat trigger (log-verified; human visual check pending) | `openra-spike/S7/` |
+| S8 | done | Seed 12345 ×3: tick 2553, hash 587868520, 0/851 frames differ; host == Docker; 31–39× | `openra-spike/S8/` |
+| S9 | done | replay → 720p MP4 unattended, retreat on screen at 00:50 (human viewing pending) | `spike-final` @ `3e86d04777` |
+| S10 | in review | write-up + GO recommendation | `docs/engine-research/spike-writeup.md` |
 
-Spike notes and scripts live **outside this repo** in `~/Desktop/Personal/Growth/Learning/LLM/openra-spike/` (`S1-notes.md`, `S2-notes.md`, `S3-notes.md`, `S2/`). Read the notes for exact commands before redoing anything.
+**Start Phase 1 from branch `spike-final` @ `3e86d0477791eb1265b135ac4ac1e7c827c60881`** (S3 headless + S4 uncapped + S5 Docker + `Launch.Seed` + deterministic game-over exit + S9 replay director/MP4). ⚠️ It currently exists only in Akezhan's local worktree `openra-spike/OpenRA-int`; it must be pushed to a team-visible OpenRA fork before others can use it — check the work split / ask Akezhan for the URL.
+
+Engine launch args added by the spike:
+
+| Arg | Purpose |
+|---|---|
+| `Game.Platform=Null` | Fully headless (no SDL/GL/audio/fonts) |
+| `Launch.Map=<name>` | Start a map directly (stock) |
+| `Launch.Bots=Multi0:normal,...` | Bots in slots, host spectates |
+| `Launch.Seed=N` | Fixes lobby `RandomSeed` and `World.LocalRandom` → reproducible games |
+| `Launch.Uncapped=True` | Headless logic ticks as fast as the CPU allows (~120×) |
+| `Launch.MaxTicks=N`, `Launch.ExitOnGameOver=True` | Exit at a tick cap or on the exact deciding tick; replay finalized |
+| `Launch.Replay=<file>` + `Launch.ReplaySpeed/ReplayCamera/ReplayZoom/ReplayExitDelay` | Unattended replay playback with auto-camera (for MP4) |
+
+Docker: `docker/` = headless battle runner (env `Map`, `Bots`, `Seed`, `Uncapped`, `MaxTicks`, `ExitOnGameOver`); `docker-render/` = replay → MP4 (env `SPEED`, `CAMERA`, `RES`, ...). Run battles with `--network none`.
+
+Reference implementations to build on (in `openra-spike/`): `S7/src/s7-retreat.lua` (Lua plan executor with data-driven triggers — the seed of P6–P8), `S8/run-docker.sh` (map mount + seeded run), `S8/tools/replay_diff.py` (frame-by-frame replay diff — the seed of R5).
 
 ## Environment (from S1)
 
