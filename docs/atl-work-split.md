@@ -36,7 +36,7 @@ Goal: prove headless runs, deterministic replays, and a scripted plan executing 
 | S3 | Port the Null platform from `yxc20089/OpenRA` so the game runs fully headless | S1 | Akezhan | done | `Game.Platform=Null`: no SDL/GL/OpenAL/FreeType loaded. Added `Launch.Bots`, `Launch.MaxTicks`, `Launch.ExitOnGameOver` + `launch-headless.sh`. Branch `headless-null-platform` @ `7ae02fdfc6` (local worktree `openra-spike/OpenRA-headless`, not pushed). Runs at real-time speed; natural GameOver path untested until S4. Notes: `openra-spike/S3-notes.md` |
 | S4 | Patch the tick loop to run uncapped (target >2× real time) | S3 | | todo | |
 | S5 | Dockerfile for the headless runner (.NET 10 + Lua — bleed targets net10.0) | S3 | | todo | |
-| S6 | Hand-write a Lua script: 4 squads move to waypoints and attack on stock RA units | S1 | | todo | |
+| S6 | Hand-write a Lua script: 4 squads move to waypoints and attack on stock RA units | S1 | Akezhan | done | Lua map script on stock build (no engine edits): `PLAN` data table (4 squads × waypoint legs: move / attack_move / hunt / hold) + generic executor polling in `Tick()`, legs wait for slowest unit, `SquadStrength` helper, `Hooks.OnSquadTick` ready for S7. Squads win in 2 GUI runs (log-verified). Two runs diverged (unseeded `RandomSeed`) — S8 must pin the seed. Notes: `openra-spike/S6-notes.md` |
 | S7 | Add one trigger to the S6 script: squad below 40% strength retreats | S6 | | todo | |
 | S8 | Run the S7 fixture twice with the same seed in Docker. Verify the trigger fires, compare results and sync hashes, and measure >2× real-time speed | S4, S5, S7 | | todo | |
 | S9 | Prototype MP4 rendering with a known-good replay, then render the S8 replay | S8 for acceptance | | todo | |
