@@ -5,6 +5,18 @@
 
 LLM fights in war simulations
 
+## Website development
+
+The Phase 5 website lives in [`web/`](web/README.md). Use Node.js 24 LTS and npm:
+
+```sh
+cd web
+npm ci
+npm run dev
+```
+
+See the [web stack decision](docs/web-stack.md) and [team work split](docs/atl-work-split.md) for scope and remaining tasks.
+
 ## Install as a Claude Code plugin
 
 ```
