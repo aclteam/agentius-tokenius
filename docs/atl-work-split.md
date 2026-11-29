@@ -33,6 +33,31 @@ Goal: prove headless runs, deterministic replays, and a scripted plan executing 
 | S9 | Render one replay to MP4 (Xvfb + ffmpeg) to see the result | S2 | | todo | |
 | S10 | Spike write-up: pass/fail on each criterion + go/no-go on OpenRA | S5, S7, S8, S9 | | todo | |
 
+### Running Phase 0 with three people
+
+**S1 is the bottleneck**: everything depends on it, and everyone needs a working build anyway. All three do **S1 on day 1**, each on their own machine, helping each other through setup issues. Then split into three independent tracks and pick one each:
+
+| Track | Tasks | Proves | Fits | Days |
+|---|---|---|---|---|
+| **A — Headless & speed** | S3 → S4 → S5 | Runs with no graphics, faster than real time, in Docker | C# / infra | 2–4 |
+| **B — Plan scripting** | S6 → S7 | A Lua script moves squads and fires a "below 40% → retreat" trigger | Lua / game logic | 2–4 |
+| **C — Server & video** | S2 → S9 | AI-vs-AI on a dedicated server; replay renders to MP4 | tooling / video | 2–3 |
+
+Track B develops on the normal graphical build, so it doesn't wait for Track A.
+
+**Converge:**
+- **S8 (≈ day 4):** A and B pair up — needs A's uncapped runner (S4) and B's script (S6). Same script + seed twice → compare hashes.
+- **S10 (day 5):** all three. C starts drafting early, since C's track finishes first.
+
+```
+Day 1      S1 ×3 (everyone builds)
+Day 2–3    A: S3→S4   B: S6→S7   C: S2→S9
+Day 4      A: S5  +  A&B: S8   C: helps the slowest track
+Day 5      S10 together → go / no-go
+```
+
+**Main risk — S3** (porting the headless platform from `yxc20089/OpenRA`): least defined, and it blocks S4, S5 and S8. Give it to the strongest C# person. When C finishes S9, C helps Track A rather than starting Phase 1 — the go/no-go is still pending.
+
 ## Phase 1 — Game engine fork (WW2 mod)
 
 ### 1A. Mod setup & rules 🔸 Q15
