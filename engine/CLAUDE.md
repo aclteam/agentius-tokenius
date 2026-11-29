@@ -13,9 +13,23 @@ Source of truth — read the relevant parts, don't duplicate them here:
 - [`../docs/atl-plan-review.md`](../docs/atl-plan-review.md) — team review of the plan
 - [`../docs/engine-research/openra-fit.md`](../docs/engine-research/openra-fit.md) — why OpenRA, mod/asset approach, plan-executor options, MVP scope and risks
 
-## Phase 0 spike: done — GO on OpenRA
+## Phase 0 spike: in review — recommendation GO on OpenRA
 
-Full report: [`../docs/spike-report.md`](../docs/spike-report.md). All S1–S10 passed.
+Write-up: [`../docs/engine-research/spike-writeup.md`](../docs/engine-research/spike-writeup.md). All 3 exit criteria PASS; **GO is a recommendation pending Akezhan's confirmation** (S10 = in review).
+
+| Task | Status | Result | Branch / location (all local, unpushed) |
+|---|---|---|---|
+| S1 | done | bleed `b70cab2` + Mod SDK on .NET 10 | `openra-spike/OpenRA`, `OpenRAModSDK` |
+| S2 | done | bots-only game on a dedicated server, stock engine | `openra-spike/S2/` |
+| S3 | done | Null platform + `Launch.Bots/MaxTicks/ExitOnGameOver` | `headless-null-platform` @ `7ae02fdfc6` |
+| S4 | done | `Launch.Uncapped` ≈120–130× real time, hashes unchanged | `s4-uncapped` @ `ad95daed33` |
+| S5 | done | .NET 10 Docker image, arm64 + amd64, ~106 MB | `s5-docker` @ `6fd30cf7f6` |
+| INT | done | `Launch.Seed` + deterministic game-over exit | `spike-integration` @ `e78ad85be6` |
+| S6 | done | Lua `PLAN` executor, 4 squads (log-verified; human visual check pending) | `openra-spike/S6/` |
+| S7 | done | data-driven 40% retreat trigger (log-verified; human visual check pending) | `openra-spike/S7/` |
+| S8 | done | Seed 12345 ×3: tick 2553, hash 587868520, 0/851 frames differ; host == Docker; 31–39× | `openra-spike/S8/` |
+| S9 | done | replay → 720p MP4 unattended, retreat on screen at 00:50 (human viewing pending) | `spike-final` @ `3e86d04777` |
+| S10 | in review | write-up + GO recommendation | `docs/engine-research/spike-writeup.md` |
 
 **Start Phase 1 from branch `spike-final` @ `3e86d0477791eb1265b135ac4ac1e7c827c60881`** (S3 headless + S4 uncapped + S5 Docker + `Launch.Seed` + deterministic game-over exit + S9 replay director/MP4). ⚠️ It currently exists only in Akezhan's local worktree `openra-spike/OpenRA-int`; it must be pushed to a team-visible OpenRA fork before others can use it — check the work split / ask Akezhan for the URL.
 
