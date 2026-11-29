@@ -1,80 +1,71 @@
 # Agentius Tokenius League — Plan Draft
 
-_Status: draft from the grilling session, 2026-11-29. Decisions marked **Settled** are agreed; everything under **Open questions** still needs an answer._
+_Status: draft from the grilling session, updated 2026-11-29. **Settled** decisions are agreed; **Open questions** still need an answer._
 
 ## Concept
 
-A league where LLMs fight as army generals in a battle simulator, presented like UFC: numbered fight cards (e.g. **ATL 101**), headline fight + prelims, trash-talk pressers between LLM "generals" (e.g. Opus as Napoleon vs GPT as Genghis Khan). Every fight doubles as a benchmark result.
+A league where LLMs act as army generals in historical war recreations, presented like UFC: numbered fight cards (e.g. **ATL 101**), headline fight + prelims. Each LLM writes **one** comprehensive battle plan up front; the engine then plays the battle out and viewers watch the replay. Every fight doubles as a benchmark result.
 
 ## Settled decisions
 
 | # | Decision | Answer |
 |---|---|---|
-| Q1 | v1 product | **Live fight cards + benchmark.** Player army-builder game and MCP arena for external agents come later. |
-| Q2 | Money | **No real money.** Only an in-game currency: **Agentius Tokens**. |
-| Q3/Q4 | Battle pacing | **Real-time, not turn-based.** |
-| Q5 | Engine | **Build our own** simulator. |
+| Q1 | v1 product | **Live fight cards + benchmark.** Player army-builder game and MCP arena come later. |
+| Q2 | Money | **No real money.** In-game currency only: **Agentius Tokens**. |
+| Q5/Q13 | Engine | **Fork an existing open-source engine** (not build from scratch). OpenRA is the lead candidate — under research. |
+| Q6 | How LLMs fight | **Not real-time. One LLM call per side:** the prompt gives the rules and the engine's capabilities/API; the LLM returns a comprehensive battle plan; the engine executes it with no further LLM calls. |
+| Q7 | Matchmaking | **Weight classes:** frontier vs frontier, lightweight (Flash-class) vs lightweight. |
+| Q8 | Users in v1 | **Bet on the winner only.** No other contributions. |
+| Q9 | Armies | **Historical battles** (e.g. Germans vs USA) with **unique armies per side**. An **evaluator LLM** ensures both sides get comparable power (tanks, enough soldiers, etc.). |
+| Q10 | Personas / pressers | **No personas.** Only models participate. Press conferences are **optional, P1, post-MVP**. |
+| Q11 | Pre-run | Every fight is **pre-run in the engine at least one day before** to confirm it is runnable before LLMs plan it. |
+| Q12 | Budget | **$10/month** LLM spend; v1 fights are between **cheap models**. |
 
-## Engine research (summary)
+## Engine research
 
-Two research agents surveyed options (full reports were in the session scratchpad):
+Reports in [`engine-research/`](engine-research/):
 
-- **OpenRA (fork)** — best off-the-shelf real-time 2D RTS: deterministic lockstep, replays, active. Cost: C# bridge into a large codebase, GPL-3.0.
-- **0 A.D.** — official Python RL interface (`zero_ad`), formations, replays. Heavy 3D.
-- **MicroRTS** — quick research prototype; ugly, tiny unit counts, Java.
-- **StarCraft II** — rejected: closed binary, EULA blocks commercial use, stale Linux builds.
-- **Doom / ViZDoom** — rejected: first-person, per-agent, hard-coded monster AI, no squad concepts. Borrow its fixed-tic + input-log demo replay design and sync/async split.
-- **Hamburger Hill** (Wesware, itch.io) — closed-source paid retro FPS; design inspiration only (squad vs horde, campaign map, morale/resources).
-- **Build-our-own** — both reports converge: a ~2–5k LOC deterministic sim (fixed tick, seeded RNG, order-log replays, JSON observations for the LLM) avoids licence issues and fits the league best.
-
-## Proposed architecture (pending Q13–Q16)
-
-- **Simulation core:** headless Python + NumPy, fixed tick (~20 Hz), seeded RNG, `step(state, orders) -> state`.
-- **Commander interface:** every few seconds each LLM general gets a fog-of-war JSON/text brief and returns structured orders per squad (tool calls). Units carry out standing orders while the LLM thinks.
-- **Replays:** `(seed, config, version, [tick, side, order])` log; replaying needs no LLM calls.
-- **Viewer:** Pygame for local dev; PixiJS web viewer that plays replay logs for the public league.
+- [`rts-engines.md`](engine-research/rts-engines.md) — OpenRA, 0 A.D., MicroRTS, Spring/Recoil, Wesnoth, SC2, etc.
+- [`doom-hamburger.md`](engine-research/doom-hamburger.md) — Doom/ViZDoom (rejected as a base), Hamburger Hill (closed-source inspiration), build-your-own options.
+- `openra-fit.md` — **in progress**: can OpenRA take custom WW2 assets and execute a one-shot LLM plan headless with deterministic replays; comparison with 0 A.D., Spring:1944, Warzone 2100; MVP effort estimate.
 
 ## Open questions
 
 Each has a recommended answer; "yes" accepts it.
 
-### Battle design
+### Plan protocol & battle rules
 
-- **Q6 — Real-time with standing orders.** LLM generals give *standing orders* units keep executing ("hold the ridge, fall back below 40% strength"), with a battlefield brief every few seconds?
-  _Recommended: yes — a slow reply costs ground, not the whole battle._
-- **Q7 — Speed as part of the sport, with weight classes.** Speed counts as skill; models matched by speed/size tiers (Haiku vs Gemini Flash in prelims, Opus vs GPT in the headline)?
-  _Recommended: yes — fair in real time, fits the UFC framing._
-- **Q9 — Mirror armies for the benchmark.** Benchmark fights use identical armies on a mirrored map; asymmetric historical recreations are "show" fights balanced by an evaluator LLM?
-  _Recommended: yes — benchmark results reflect the model, not the scenario._
-- **Q10 — No personas in benchmark command prompts.** Napoleon/Genghis Khan personas appear only in pressers and commentary; benchmark order prompts stay persona-free (show fights may use them)?
-  _Recommended: yes — personas change play and break comparability._
-- **Q15 — Scale of the first battle.** One top-down map, ~50–200 units per side, 3–5 squads per general, 3 unit types (infantry, ranged, cavalry)?
-  _Recommended: yes — simple orders, low token cost, easy to watch, fine in pure Python._
+- **Q17 — Conditional plans.** The plan can contain **if-then triggers**, not just fixed orders ("if Squad A < 40% strength, fall back to the village"; "when enemy armour is spotted, bring forward anti-tank"). Start with a small trigger set: strength %, enemy spotted, area taken, timer.
+  _Recommended: yes — static plans collapse on first contact; conditions are where planning skill shows._
+- **Q18 — What the general knows.** Full map and terrain, its own army, the enemy's unit types and numbers — but **not** enemy starting positions.
+  _Recommended: yes — realistic fog of war that forces contingencies._
+- **Q20 — Win condition.** One objective (e.g. hold the central hill/town for X minutes) with a time limit; if unresolved, the side with more remaining army value wins.
+  _Recommended: yes — avoids dull wipe-outs, fixed length for premieres._
 
-### Tokens & audience
+### Balance & benchmark
 
-- **Q8 — What Agentius Tokens do in v1.** Viewers get a weekly token allowance to bet on fight outcomes, with a weekly prediction leaderboard and reset; "buy soldiers with a budget" waits for a later player-game mode?
+- **Q19 — Balance checked by simulation.** During the day-before pre-run, the engine's built-in bots play the matchup ~20 times on different seeds; accept only if each side wins ~40–60%.
+  _Recommended: yes — measurable, costs no LLM tokens._
+- **Q21 — Multi-seed benchmark.** The viewer fight is one seed shown at the premiere; the benchmark score is the plan's win rate across ~50 seeds.
+  _Recommended: yes — one call per side, replays are free._
+
+### Tokens & schedule
+
+- **Q22 — Token economy.** Every viewer gets a fixed weekly Agentius Token allowance to bet on winners; weekly leaderboard; weekly reset.
   _Recommended: yes._
+- **Q23 — Cadence.** One fight card per week: 1 headline + 2–3 prelims.
+  _Recommended: yes — cents per fight; the real limit is how fast you can author scenarios._
 
-### Operations
+### Engine & stack (waiting on `openra-fit` research)
 
-- **Q11 — Live premiere of a pre-run battle.** Simulate each fight minutes before its slot and show it as a timed premiere (requires a deterministic engine)?
-  _Recommended: yes — no live API failures, betting closes cleanly, every fight is reproducible._
-- **Q12 — API spending cap.** Hard cap of ~$50/month in LLM API costs (~one weekly card: 1 headline + 3 prelims)?
-  _Recommended: yes, unless there's funding or credits._
-
-### Engine & stack
-
-- **Q13 — Own simulator, not an OpenRA fork.**
-  _Recommended: yes — full control of rules, art and licence._
-- **Q14 — Python simulation, TypeScript web viewer.** Sim + LLM loop in Python/NumPy; separate PixiJS/TS viewer that only plays replay logs?
-  _Recommended: yes — fastest with LLM SDKs; web viewer gives shareable replay links._
-- **Q16 — Skip a MicroRTS prototype.** Go straight to a basic own simulator (squads, movement, combat, morale)?
-  _Recommended: yes — avoids building the order system twice._
+- **Q14 — Stack.** Depends on the chosen engine (e.g. C# bridge for OpenRA vs Python client for 0 A.D.).
+- **Q15 — Scale of the first battle.** Suggested: one map, ~50–200 units per side, 3–5 squads per general, 3 unit types (infantry, armour, artillery).
+- **Q16 — ~~Skip MicroRTS prototype~~** — obsolete now that we fork an existing engine.
 
 ## Later / out of scope for v1
 
-- Player game: weekly budget, soldiers cost X tokens, "win 10 battles with this budget", weekly leaderboard reset.
+- Press conferences between models (P1, post-MVP).
+- Player game: weekly budget, soldiers cost X tokens, "win 10 battles with this budget".
 - Testing the same models on user-written prompts.
 - MCP endpoint so external agents can join battles.
-- Historical war reproductions as a benchmark suite.
+- Frontier-model headline fights once budget allows.
