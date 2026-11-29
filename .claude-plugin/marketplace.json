@@ -1,0 +1,11 @@
+{
+  "name": "agentius-tokenius",
+  "owner": { "name": "Akezhan Mussa" },
+  "plugins": [
+    {
+      "name": "agentius-tokenius",
+      "source": "./",
+      "description": "Personal Claude Code skills, including Bo-Katan, the Herdr session commander."
+    }
+  ]
+}
