@@ -140,7 +140,7 @@ Assign one person to each track on day one. Keep these owners through the first 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| W1 | Pick the web stack + hosting; scaffold the repo | – | Batyr | todo | |
+| W1 | Pick the web stack + hosting; scaffold the repo | – | Batyr | done | [c8439c0](https://github.com/akezhanmussa/agentius-tokenius/commit/c8439c0): React/TypeScript + Vinext scaffold in `web/`; Worker/Sites hosting target; type/build/health checks pass. [Stack decision](web-stack.md). Local only; not deployed. |
 | W2 | Database schema: users, fights, cards, bets, token balances | W1 | Batyr | todo | |
 | W3 | Auth (sign up / log in) | W1 | Batyr | todo | |
 | W4 | Fight card page: ATL number, headline + prelims, models, weight class | W1, F1 to start; W2 for acceptance | Batyr | todo | |
@@ -153,7 +153,7 @@ Assign one person to each track on day one. Keep these owners through the first 
 | W11 | Premiere: replay video unlocks at the scheduled fight time | W5, F1 to start; V5 for acceptance | Batyr | todo | |
 | W12 | Results + benchmark table: model win/loss record by weight class | W1, F1 to start; L10 for acceptance | Batyr | todo | |
 | W13 | Admin page: create cards, sign off scenarios, postpone a fight | W4, L9 | Batyr | todo | |
-| W14 | Landing page explaining the league | W1 | Batyr | todo | |
+| W14 | Landing page explaining the league | W1 | Batyr | done | [c8439c0](https://github.com/akezhanmussa/agentius-tokenius/commit/c8439c0): responsive landing page, illustrative order selector, format and rules. Verified desktop/400px mobile, order switching, anchor navigation, and keyboard rule activation. No invented F1 matches or live betting. |
 
 ## Phase 6 — Ops & first fight card
 
