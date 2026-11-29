@@ -33,7 +33,7 @@ Goal: prove headless runs, deterministic replays, and a scripted plan executing 
 |---|---|---|---|---|---|
 | S1 | Build OpenRA `bleed` + Mod SDK locally; run a stock Red Alert skirmish | – | Akezhan | done | bleed `b70cab2` + Mod SDK repointed to the same commit; .NET 10 (`brew install dotnet@10`). Run `./utility.sh --update-mod release-20250330 --apply --yes` on the SDK. Notes: `openra-spike/S1-notes.md` |
 | S2 | Run an AI-vs-AI skirmish on a dedicated server, no graphics | S1 | Akezhan | done | Stock engine, no code changes: dedicated server + Python lobby driver + one spectator client as bot controller (`Server.EnableSingleplayer=True`). Server has no graphics, but the client still opens a window until S3's Null platform. Seed not settable via lobby (S8). Server replay usable for S9. Notes + scripts: `openra-spike/S2-notes.md`, `openra-spike/S2/` |
-| S3 | Port the Null platform from `yxc20089/OpenRA` so the game runs fully headless | S1 | | todo | |
+| S3 | Port the Null platform from `yxc20089/OpenRA` so the game runs fully headless | S1 | Akezhan | done | `Game.Platform=Null`: no SDL/GL/OpenAL/FreeType loaded. Added `Launch.Bots`, `Launch.MaxTicks`, `Launch.ExitOnGameOver` + `launch-headless.sh`. Branch `headless-null-platform` @ `7ae02fdfc6` (local worktree `openra-spike/OpenRA-headless`, not pushed). Runs at real-time speed; natural GameOver path untested until S4. Notes: `openra-spike/S3-notes.md` |
 | S4 | Patch the tick loop to run uncapped (target >2× real time) | S3 | | todo | |
 | S5 | Dockerfile for the headless runner (.NET 10 + Lua — bleed targets net10.0) | S3 | | todo | |
 | S6 | Hand-write a Lua script: 4 squads move to waypoints and attack on stock RA units | S1 | | todo | |

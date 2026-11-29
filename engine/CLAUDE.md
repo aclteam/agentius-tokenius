@@ -21,7 +21,7 @@ Phase 1 formally starts after **S10 (go/no-go on OpenRA)**. Check S-task status 
 |---|---|---|
 | S1 build | done | OpenRA `bleed` @ `b70cab2` + Mod SDK build on **.NET 10**; stock RA skirmish works |
 | S2 dedicated AI-vs-AI | done | Bots-only game on a dedicated server, no engine changes (lobby driver + spectator client) |
-| S3 headless (Null platform) | in progress | Ported from `yxc20089/OpenRA`; selected with `Game.Platform=Null` |
+| S3 headless (Null platform) | done | `Game.Platform=Null` + `Launch.Bots/MaxTicks/ExitOnGameOver`; branch `headless-null-platform` @ `7ae02fdfc6` in `openra-spike/OpenRA-headless` (local only) |
 | S4–S10 | todo | uncapped speed, Docker, Lua squads + trigger, determinism, MP4, write-up |
 
 Spike notes and scripts live **outside this repo** in `~/Desktop/Personal/Growth/Learning/LLM/openra-spike/` (`S1-notes.md`, `S2-notes.md`, `S3-notes.md`, `S2/`). Read the notes for exact commands before redoing anything.
@@ -42,6 +42,8 @@ Spike notes and scripts live **outside this repo** in `~/Desktop/Personal/Growth
 
 - **Dedicated server only relays orders**; bots run inside a connected client (`BotControllerClientIndex`). Bots-only games need one client as bot controller (can be a spectator). Server needs `Server.EnableSingleplayer=True`.
 - **Headless** = S3's Null platform (`Game.Platform=Null`). SDL `offscreen`/`dummy` drivers do not work on macOS.
+- Headless runs: use absolute `Engine.EngineDir`, a **separate `Engine.SupportDir`** (settings.yaml persists `Game.Platform=Null`), and make sure RA content exists there (missing content = silent hang). Always exit via `Launch.MaxTicks`/`ExitOnGameOver`, never kill — killed runs leave replays without metadata.
+- Unknown faction picks ("Random") are unseeded — fix factions explicitly in scenarios.
 - **Seed:** `LobbyInfo.GlobalSettings.RandomSeed`, chosen by the server (`Server.cs`); not settable via lobby commands. Determinism (S8) needs a `Launch.Seed`-style arg — prefer an **in-process battle runner** (local server) that sets the seed and exits on GameOver (R1).
 - Timing: `NetFrameInterval = 3` ticks/net frame; RA `fastest` ≈ 2× normal speed. Uncapping is S4.
 - Server-side replays (`Server.RecordReplays=True`) are finalized cleanly; client replays need a clean exit.
