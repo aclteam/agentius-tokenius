@@ -12,7 +12,7 @@ Every exit criterion from [`engine-research/openra-fit.md` §3.5](engine-researc
 |---|---|---|---|
 | 1 | Headless in Docker at > 2× real time | **PASS** | Null platform loads no SDL/GL/audio/fonts. Uncapped: ~120–130× real time for bot games on the host; the scripted S7 battle runs 31–39× in Docker, **~8.5 s per battle end-to-end** including container start (S3, S4, S5, S8). |
 | 2 | Same plan + seed → identical replay, twice | **PASS** | S7 fixture, Seed=12345: Docker ×2 and host all end at tick 2553, sync hash 587868520, all 36 `[S7]` log lines byte-identical, **0 of 851 replay frames differ**. Seed=999 gives a different game. macOS == Linux (S8). |
-| 3 | A 4-squad plan with a "below 40% → retreat" trigger visibly executes in a rendered replay | **PASS (logs) / video pending** | Trigger fires in 7/7 headless runs; alpha breaks at 0.37 in the ambush, retreats, holds at Rally while others win (S7, S8). Unattended replay → MP4 with an auto-camera works (S9). Rendering the S8 replay itself is in progress (S9 acceptance). |
+| 3 | A 4-squad plan with a "below 40% → retreat" trigger visibly executes in a rendered replay | **PASS** | Trigger fires in 7/7 headless runs (S7, S8). The S8 seed-12345 replay renders to a 720p MP4 unattended: 851/851 frames, no desync, all 36 `[S7]` lines identical to S8, "alpha: retreat40 -> move Rally" visible on screen at 00:50 while the other squads push on (S9 acceptance). |
 
 ## What the spike built (all local, not pushed)
 
@@ -27,7 +27,7 @@ Every exit criterion from [`engine-research/openra-fit.md` §3.5](engine-researc
 | S6 | Lua plan executor: `PLAN` data table, squads × waypoint legs, generic `Tick()` executor | `openra-spike/S6/` |
 | S7 | Data-driven trigger `{when:{strength_below:0.40}, do:{kind:"move",to:"Rally"}}` | `openra-spike/S7/` |
 | S8 | Reproducibility proof (above) | `openra-spike/S8/` |
-| S9 | Replay → MP4 in Docker (Xvfb + Mesa + ffmpeg), `ReplayDirector` auto-camera, `Launch.ReplaySpeed/Camera/Zoom/ExitDelay`; 31.7-min game → 4-min video in 240 s | `openra-spike/S9/` (patch uncommitted) → being consolidated into branch `spike-final` |
+| S9 | Replay → MP4 in Docker (Xvfb + Mesa + ffmpeg), `ReplayDirector` auto-camera, `Launch.ReplaySpeed/Camera/Zoom/ExitDelay`; 31.7-min game → 4-min video in 240 s; S8 replay → 7.3 MB MP4 in 35 s | branch **`spike-final` @ `3e86d04777`** = everything above, plus `docker/` (headless runner) and `docker-render/` (MP4) |
 
 ## Things we learned that change the plan
 
@@ -38,7 +38,7 @@ Every exit criterion from [`engine-research/openra-fit.md` §3.5](engine-researc
 3. **Our league doesn't need the built-in bots.** Battles are Lua-scripted plans; the Lua sandbox already strips `math.random`, `os`, `io`, `require`. Remaining hazards for the plan executor: `pairs` over actors, wall-clock `DateTime.*`, per-client `Media`/`Camera` calls driving orders → **P10 determinism lint**.
 4. **Units queue orders.** The executor must `Stop()` before re-ordering, or a retreat waits for the current attack to finish.
 5. **Lua `Tick` stops when the win objective completes.** End-of-battle reporting must happen on the deciding tick (the engine now exits there).
-6. **Replays play back across builds** as long as simulation code matches; pacing/headless/camera patches don't break playback. Every sim change must ship in the render image too, or replays desync.
+6. **Replays play back across builds** as long as simulation code matches; pacing/headless/camera/seed patches don't break playback (the S8 replay plays identically on stock `b70cab2` + S9 and on `spike-final`). Every sim change must ship in the render image too, or replays desync.
 7. **Video is CPU-bound:** ~8× real time at 720p/1080p on 4 vCPU, ~13× max. A 30-min battle ≈ 4 min to render at 8×. A static overview camera costs ~5× less storage than the auto-camera.
 8. **Speed is not a constraint.** A full battle simulates in seconds; the multi-seed benchmark idea (rejected for v1 in Q21) is cheap if ever revisited.
 
@@ -66,7 +66,7 @@ These were TBD pending the spike; recommendations from the evidence:
 
 ## Next steps
 
-1. Finish S9 acceptance (render the S8 replay) and consolidate everything on branch `spike-final`.
+1. ~~Finish S9 acceptance and consolidate on `spike-final`~~ — done (`3e86d04777`).
 2. Push `spike-final` to a team-visible OpenRA fork; review the third-party-derived commit.
 3. Move the spike notes into the repo (`engine/spike/`) so sessions on other machines have them.
 4. Update `engine/CLAUDE.md` to point Phase 1 at `spike-final`, and start **M1** (create the WW2 mod) and **P1** (plan protocol v0, seeded by S7's trigger format).
