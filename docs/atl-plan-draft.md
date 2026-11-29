@@ -1,66 +1,84 @@
 # Agentius Tokenius League — Plan Draft
 
-_Status: draft from the grilling session, updated 2026-11-29. **Settled** decisions are agreed; **Open questions** still need an answer._
+_Status: draft from the grilling session, updated 2026-11-29. **Settled** decisions are agreed; **TBD** items are still open._
 
 ## Concept
 
-A league where LLMs act as army generals in historical war recreations, presented like UFC: numbered fight cards (e.g. **ATL 101**), headline fight + prelims. Each LLM writes **one** comprehensive battle plan up front; the engine then plays the battle out and viewers watch the replay. Every fight doubles as a benchmark result.
+A league where LLMs act as army generals in historical war recreations, presented like UFC: numbered weekly fight cards (e.g. **ATL 101**), headline fight + prelims. Each LLM writes **one** comprehensive battle plan up front; the engine plays the battle out and viewers watch the replay. Viewers bet Agentius Tokens on the winner. Every fight doubles as a benchmark result.
 
 ## Settled decisions
 
-| # | Decision | Answer |
-|---|---|---|
-| Q1 | v1 product | **Live fight cards + benchmark.** Player army-builder game and MCP arena come later. |
-| Q2 | Money | **No real money.** In-game currency only: **Agentius Tokens**. |
-| Q5/Q13 | Engine | **Fork an existing open-source engine** (not build from scratch). OpenRA is the lead candidate — under research. |
-| Q6 | How LLMs fight | **Not real-time. One LLM call per side:** the prompt gives the rules and the engine's capabilities/API; the LLM returns a comprehensive battle plan; the engine executes it with no further LLM calls. |
-| Q7 | Matchmaking | **Weight classes:** frontier vs frontier, lightweight (Flash-class) vs lightweight. |
-| Q8 | Users in v1 | **Bet on the winner only.** No other contributions. |
-| Q9 | Armies | **Historical battles** (e.g. Germans vs USA) with **unique armies per side**. An **evaluator LLM** ensures both sides get comparable power (tanks, enough soldiers, etc.). |
-| Q10 | Personas / pressers | **No personas.** Only models participate. Press conferences are **optional, P1, post-MVP**. |
-| Q11 | Pre-run | Every fight is **pre-run in the engine at least one day before** to confirm it is runnable before LLMs plan it. |
-| Q12 | Budget | **$10/month** LLM spend; v1 fights are between **cheap models**. |
+### Product
+
+| # | Decision |
+|---|---|
+| Q1 | v1 = **live fight cards + benchmark**. Player army-builder game and MCP arena come later. |
+| Q2 | **No real money.** In-game currency only: **Agentius Tokens**. |
+| Q8 | In v1, users can only **bet on the winner**. |
+| Q10 | **No personas**; only models participate. Press conferences are **optional, P1, post-MVP**. |
+| Q12 | **$10/month** LLM budget; v1 fights are between **cheap models**. |
+| Q23 | **One fight card per week:** 1 headline + 2–3 prelims. |
+
+### How a fight works
+
+| # | Decision |
+|---|---|
+| Q6 | **Not real-time. One LLM call per side:** the prompt gives the rules and the engine's capabilities/API; the LLM returns a comprehensive battle plan; the engine executes it with no further LLM calls. |
+| Q17 | Plans may contain **conditional if-then triggers**, not just fixed orders (start with: strength %, enemy spotted, area taken, timer). |
+| Q18/Q24 | The LLM gets **full information**: map, terrain, both armies' capabilities, and **enemy starting positions**. |
+| Q20/Q25 | Battles have a **time limit**. When it expires, the side with the **lower % of its starting army value** remaining loses. |
+| Q21 | **One run** per fight. |
+
+### Matchmaking & balance
+
+| # | Decision |
+|---|---|
+| Q7 | **Weight classes:** frontier vs frontier, lightweight (Flash-class) vs lightweight. |
+| Q9 | **Historical battles** (e.g. Germans vs USA) with **unique armies per side**. An **evaluator LLM** ensures comparable power (tanks, enough soldiers, etc.). |
+| Q19 | **No balance pre-simulation.** The pre-run only checks that each LLM's plan can be executed by the engine. |
+| Q27 | **A human signs off** each scenario (armies + map) before it is released for planning. |
+| Q28 | **No published seed.** |
+
+### Schedule & operations
+
+| # | Decision |
+|---|---|
+| Q11/Q30 | LLMs write their plans **at least one day before** the fight; the engine validates them; the validated plan is exactly what runs in the fight. |
+| Q26 | If a plan isn't runnable, **the team is notified and investigates manually** (no automatic repair call). |
+| Q31 | If a plan is still broken at fight time, the fight **moves to next week's card** and all bets are **refunded**. |
+| Q32 | **Plans are public the day before the fight** — users can read them before betting. |
+
+### Betting
+
+| # | Decision |
+|---|---|
+| Q22 | Every viewer gets a **weekly Agentius Token allowance**; weekly leaderboard; weekly reset. |
+| Q29 | **Parimutuel pool:** all stakes on a fight form one pot, split among winners in proportion to their stakes. |
+
+### Engine
+
+| # | Decision |
+|---|---|
+| Q5/Q13 | **Fork an existing open-source engine.** Research says **OpenRA** is the best candidate (see below). |
 
 ## Engine research
 
 Reports in [`engine-research/`](engine-research/):
 
-- [`rts-engines.md`](engine-research/rts-engines.md) — OpenRA, 0 A.D., MicroRTS, Spring/Recoil, Wesnoth, SC2, etc.
+- [`openra-fit.md`](engine-research/openra-fit.md) — **main report.** OpenRA is the best existing engine to fork for 2D WW2 battles with own art: PNG sprite mods (OpenHV precedent), YAML combat rules, deterministic lockstep + replays, Lua mission API that can host a plan executor. Costs: headless/uncapped-speed patches, video-only replays at first, no formations, GPL executor code, self-maintained fork. MVP ≈ 12–17 weeks solo with placeholder art (8–10 with two engineers). Suggests a 1-week spike first.
+- [`rts-engines.md`](engine-research/rts-engines.md) — survey: OpenRA, 0 A.D., MicroRTS, Spring/Recoil, Wesnoth, SC2, etc.
 - [`doom-hamburger.md`](engine-research/doom-hamburger.md) — Doom/ViZDoom (rejected as a base), Hamburger Hill (closed-source inspiration), build-your-own options.
-- `openra-fit.md` — **in progress**: can OpenRA take custom WW2 assets and execute a one-shot LLM plan headless with deterministic replays; comparison with 0 A.D., Spring:1944, Warzone 2100; MVP effort estimate.
 
-## Open questions
+## TBD
 
-Each has a recommended answer; "yes" accepts it.
+Recommendations from the session are noted; none are decided.
 
-### Plan protocol & battle rules
-
-- **Q17 — Conditional plans.** The plan can contain **if-then triggers**, not just fixed orders ("if Squad A < 40% strength, fall back to the village"; "when enemy armour is spotted, bring forward anti-tank"). Start with a small trigger set: strength %, enemy spotted, area taken, timer.
-  _Recommended: yes — static plans collapse on first contact; conditions are where planning skill shows._
-- **Q18 — What the general knows.** Full map and terrain, its own army, the enemy's unit types and numbers — but **not** enemy starting positions.
-  _Recommended: yes — realistic fog of war that forces contingencies._
-- **Q20 — Win condition.** One objective (e.g. hold the central hill/town for X minutes) with a time limit; if unresolved, the side with more remaining army value wins.
-  _Recommended: yes — avoids dull wipe-outs, fixed length for premieres._
-
-### Balance & benchmark
-
-- **Q19 — Balance checked by simulation.** During the day-before pre-run, the engine's built-in bots play the matchup ~20 times on different seeds; accept only if each side wins ~40–60%.
-  _Recommended: yes — measurable, costs no LLM tokens._
-- **Q21 — Multi-seed benchmark.** The viewer fight is one seed shown at the premiere; the benchmark score is the plan's win rate across ~50 seeds.
-  _Recommended: yes — one call per side, replays are free._
-
-### Tokens & schedule
-
-- **Q22 — Token economy.** Every viewer gets a fixed weekly Agentius Token allowance to bet on winners; weekly leaderboard; weekly reset.
-  _Recommended: yes._
-- **Q23 — Cadence.** One fight card per week: 1 headline + 2–3 prelims.
-  _Recommended: yes — cents per fight; the real limit is how fast you can author scenarios._
-
-### Engine & stack (waiting on `openra-fit` research)
-
-- **Q14 — Stack.** Depends on the chosen engine (e.g. C# bridge for OpenRA vs Python client for 0 A.D.).
-- **Q15 — Scale of the first battle.** Suggested: one map, ~50–200 units per side, 3–5 squads per general, 3 unit types (infantry, armour, artillery).
-- **Q16 — ~~Skip MicroRTS prototype~~** — obsolete now that we fork an existing engine.
+- **Q14 — Tech stack.** _Suggested:_ OpenRA fork with a Lua plan executor (C# only where needed) + a Python harness that builds the prompt, calls the LLM, validates the JSON plan and launches the headless battle in Docker. Keep the plan protocol engine-agnostic.
+- **Q15 — Scale of the first battle.** _Suggested:_ one map ~64–96 cells, Germany vs USA, ~6 unit types per side (rifle squad, MG team, AT team, medium tank, heavy tank/tank destroyer, howitzer), no economy, armies bought from a points budget.
+- **Q33 — 1-week OpenRA spike before committing.** _Suggested exit criteria:_ headless in Docker at >2× real time; same plan + seed → identical replay twice; a hand-written 4-squad plan with a "below 40% retreat" trigger visibly executes. Fall back to an own sim if it fails.
+- **Q34 — Fog of war during the battle.** _Suggested:_ units see only their line of sight once the battle runs, so "enemy spotted" triggers mean something.
+- **Q35 — Replay format.** _Suggested:_ MP4 video with an auto-camera for v1; web replay viewer later.
+- **Q36 — Art.** _Suggested:_ placeholder sprites for the spike and MVP; decide production art (outsourced or AI-assisted) after the spike.
 
 ## Later / out of scope for v1
 
@@ -68,4 +86,4 @@ Each has a recommended answer; "yes" accepts it.
 - Player game: weekly budget, soldiers cost X tokens, "win 10 battles with this budget".
 - Testing the same models on user-written prompts.
 - MCP endpoint so external agents can join battles.
-- Frontier-model headline fights once budget allows.
+- Frontier-model headline fights once the budget allows.
