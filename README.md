@@ -1,5 +1,7 @@
 # agentius-tokenius
-Trading skills for war simulations
+![Uploading Screenshot 2026-11-29 at 20.38.18.png…]()
+
+LLM fights in war simulations
 
 ## Install as a Claude Code plugin
 
