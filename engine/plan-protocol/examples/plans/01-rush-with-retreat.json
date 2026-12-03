@@ -1,0 +1,51 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "germany",
+  "title": "Armoured rush, infantry follow, broken squads fall back",
+  "summary": "Tanks cross the bridge first and hit the village; infantry follow 20 s later. Any squad under 40% strength retreats to the German rally point and holds.",
+  "retreat_to": "GerRally",
+  "waypoints": {
+    "Ford": { "x": 40, "y": 52 },
+    "VillageEdge": { "x": 44, "y": 58 }
+  },
+  "squads": [
+    {
+      "id": "armour",
+      "name": "Tank spearhead",
+      "units": ["GMed1", "GMed2", "GMed3", "GHeavy1"],
+      "orders": [
+        { "kind": "move", "to": "Ford" },
+        { "kind": "attack_move", "to": "VillageEdge" },
+        { "kind": "attack_move", "to": "Village" },
+        { "kind": "hunt" }
+      ],
+      "triggers": [
+        { "id": "retreat40", "when": { "strength_below": 0.4 }, "do": { "kind": "move" } }
+      ]
+    },
+    {
+      "id": "grenadiers",
+      "name": "Grenadiers",
+      "units": ["GRifle1", "GRifle2", "GRifle3", "GAt1", "GAt2"],
+      "start_delay_s": 20,
+      "orders": [
+        { "kind": "attack_move", "to": "Ford" },
+        { "kind": "attack_move", "to": "VillageEdge" },
+        { "kind": "hunt" }
+      ],
+      "triggers": [
+        { "id": "retreat40", "when": { "strength_below": 0.4 }, "do": { "kind": "move" } }
+      ]
+    },
+    {
+      "id": "guns",
+      "units": ["GHow1", "GMg1", "GMg2"],
+      "start_delay_s": 10,
+      "stance": "defend",
+      "orders": [
+        { "kind": "move", "to": "Ford" },
+        { "kind": "hold" }
+      ]
+    }
+  ]
+}

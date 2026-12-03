@@ -1,0 +1,53 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "usa",
+  "title": "Hold the hill, ambush with hold-fire, counter-attack on contact",
+  "summary": "Infantry and TD sit on the hill with hold_fire until an enemy shows up within 14 cells of the bridge, then switch to attack_anything and hit them. If time runs past 8 minutes, everyone pushes to the German start zone.",
+  "waypoints": {
+    "HillTop": { "x": 38, "y": 16 },
+    "BridgeWest": { "x": 34, "y": 38 }
+  },
+  "squads": [
+    {
+      "id": "ambush",
+      "units": ["URifle1", "URifle2", "UMg1", "UMg2", "UAt1", "UAt2"],
+      "stance": "hold_fire",
+      "orders": [
+        { "kind": "move", "to": "HillTop" },
+        { "kind": "hold", "duration_s": 300 },
+        { "kind": "attack_move", "to": "GerStart", "stance": "attack_anything" },
+        { "kind": "hunt" }
+      ],
+      "triggers": [
+        {
+          "id": "contact",
+          "when": { "enemy_spotted": { "near": "Bridge", "radius": 14 } },
+          "do": { "kind": "attack_move", "to": "BridgeWest", "stance": "attack_anything" }
+        },
+        { "id": "late_push", "when": { "time_after_s": 480 }, "do": { "kind": "attack_move", "to": "GerStart" } }
+      ]
+    },
+    {
+      "id": "armour",
+      "units": ["UMed1", "UMed2", "UMed3", "UTd1"],
+      "start_delay_s": 5,
+      "stance": "defend",
+      "orders": [
+        { "kind": "move", "to": "HillTop" },
+        { "kind": "hold" }
+      ],
+      "triggers": [
+        { "id": "fallback", "when": { "strength_below": 0.35 }, "do": { "kind": "move", "to": "UsaRally" } },
+        { "id": "support", "when": { "squad_destroyed": "ambush" }, "do": { "kind": "hunt" } }
+      ]
+    },
+    {
+      "id": "howitzer",
+      "units": ["UHow1"],
+      "orders": [
+        { "kind": "move", "to": "UsaStart" },
+        { "kind": "hold" }
+      ]
+    }
+  ]
+}

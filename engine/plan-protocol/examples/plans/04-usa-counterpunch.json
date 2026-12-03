@@ -1,0 +1,44 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "usa",
+  "title": "Tank destroyer screen, infantry hold the bridge, howitzer from the rear",
+  "retreat_to": "UsaRally",
+  "squads": [
+    {
+      "id": "screen",
+      "units": ["UTd1", "UMed1", "UMed2", "UMed3"],
+      "stance": "defend",
+      "orders": [
+        { "kind": "move", "to": "Bridge" },
+        { "kind": "hold", "duration_s": 240 },
+        { "kind": "attack_move", "to": "GerStart" },
+        { "kind": "hunt" }
+      ],
+      "triggers": [
+        { "id": "retreat", "when": { "strength_below": 0.5 }, "do": { "kind": "move" } }
+      ]
+    },
+    {
+      "id": "line",
+      "units": ["URifle1", "URifle2", "URifle3", "UMg1", "UMg2", "UAt1", "UAt2"],
+      "start_delay_s": 5,
+      "orders": [
+        { "kind": "attack_move", "to": "Bridge" },
+        { "kind": "hold" }
+      ],
+      "triggers": [
+        { "id": "counter", "when": { "time_after_s": 420 }, "do": { "kind": "attack_move", "to": "GerStart" } },
+        { "id": "last_stand", "when": { "squad_destroyed": "screen" }, "do": { "kind": "hold" } }
+      ]
+    },
+    {
+      "id": "fires",
+      "units": ["UHow1"],
+      "stance": "attack_anything",
+      "orders": [
+        { "kind": "move", "to": "UsaStart" },
+        { "kind": "hold" }
+      ]
+    }
+  ]
+}

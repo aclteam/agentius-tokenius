@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atl-scenario-context/0",
+  "title": "Scenario context for plan validation",
+  "description": "What the validator needs to know about a scenario: map size, the armies, named points. A projection of the scenario file (owned by the engine/scenario track); TODO-TBD: Q15 battle scale and the real scenario format are not decided, this is a placeholder.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenario", "map", "sides", "unit_types", "units"],
+  "properties": {
+    "scenario": { "type": "string", "maxLength": 80 },
+    "map": {
+      "type": "object", "additionalProperties": false, "required": ["width", "height"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1, "maximum": 1024 },
+        "height": { "type": "integer", "minimum": 1, "maximum": 1024 }
+      }
+    },
+    "time_limit_s": { "type": "integer", "minimum": 1 },
+    "sides": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
+    "unit_types": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "properties": {
+          "mobile": { "type": "boolean", "description": "Default true. false = cannot take move/attack_move orders." },
+          "points": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "type", "side"],
+        "properties": { "id": { "$ref": "#/$defs/id" }, "type": { "$ref": "#/$defs/id" }, "side": { "$ref": "#/$defs/id" } }
+      }
+    },
+    "named_points": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/point" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$" },
+    "point": {
+      "type": "object", "additionalProperties": false, "required": ["x", "y"],
+      "properties": { "x": { "type": "integer", "minimum": 0 }, "y": { "type": "integer", "minimum": 0 } }
+    }
+  }
+}

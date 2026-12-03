@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atl-plan/0",
+  "title": "ATL battle plan, protocol v0",
+  "description": "One JSON battle plan per side. Engine-agnostic and LLM-agnostic. Time is in seconds of game time (the compiler converts to ticks); positions are integer map cells. Hand-written; checked by atlplan/jsonschema_lite.py (a stdlib subset validator), so only the keywords listed in that module are used.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "side", "squads"],
+  "properties": {
+    "protocol": { "const": "atl-plan/0" },
+    "side": { "$ref": "#/$defs/id", "description": "Side this plan commands, as named in the scenario (e.g. germany)." },
+    "title": { "type": "string", "maxLength": 120 },
+    "summary": { "type": "string", "maxLength": 2000, "description": "Free-text rationale. Public with the plan (Q32). Never read by the engine." },
+    "retreat_to": { "$ref": "#/$defs/id", "description": "Default target for a trigger action move/attack_move that has no 'to'. Names a waypoint." },
+    "waypoints": {
+      "type": "object",
+      "description": "Plan-defined named points. Orders and triggers may also name the scenario's own named points.",
+      "maxProperties": 64,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/point" }
+    },
+    "squads": { "type": "array", "minItems": 1, "maxItems": 32, "items": { "$ref": "#/$defs/squad" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$" },
+    "stance": {
+      "enum": ["hold_fire", "return_fire", "defend", "attack_anything"],
+      "description": "hold_fire: never shoot. return_fire: shoot only when shot at. defend: shoot what is in range but never chase. attack_anything: shoot and chase (default)."
+    },
+    "seconds": { "type": "integer", "minimum": 0, "maximum": 7200 },
+    "radius": { "type": "integer", "minimum": 1, "maximum": 64, "description": "Cells." },
+    "point": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0, "maximum": 1023 },
+        "y": { "type": "integer", "minimum": 0, "maximum": 1023 }
+      }
+    },
+    "squad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "units", "orders"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "maxLength": 80 },
+        "units": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "Scenario unit ids." },
+        "start_delay_s": { "$ref": "#/$defs/seconds", "description": "Seconds of game time before the first order. Default 0." },
+        "stance": { "$ref": "#/$defs/stance", "description": "Default stance for the squad. Default attack_anything." },
+        "orders": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/order" }, "description": "Legs, run in sequence." },
+        "triggers": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/trigger" } }
+      }
+    },
+    "order": {
+      "oneOf": [
+        {
+          "title": "move/attack_move: {kind, to}",
+          "type": "object", "additionalProperties": false, "required": ["kind", "to"],
+          "properties": { "kind": { "enum": ["move", "attack_move"] }, "to": { "$ref": "#/$defs/id" }, "stance": { "$ref": "#/$defs/stance" } }
+        },
+        {
+          "title": "hunt: {kind}",
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": { "kind": { "const": "hunt" }, "stance": { "$ref": "#/$defs/stance" } }
+        },
+        {
+          "title": "hold: {kind, duration_s?}",
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": {
+            "kind": { "const": "hold" },
+            "duration_s": { "type": "integer", "minimum": 1, "maximum": 7200, "description": "Omit to hold until the end of the battle (terminal order)." },
+            "stance": { "$ref": "#/$defs/stance" }
+          }
+        }
+      ]
+    },
+    "action": {
+      "oneOf": [
+        {
+          "title": "move/attack_move: {kind, to?}",
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": { "kind": { "enum": ["move", "attack_move"] }, "to": { "$ref": "#/$defs/id" }, "stance": { "$ref": "#/$defs/stance" } }
+        },
+        {
+          "title": "hunt: {kind}",
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": { "kind": { "const": "hunt" }, "stance": { "$ref": "#/$defs/stance" } }
+        },
+        {
+          "title": "hold: {kind}",
+          "type": "object", "additionalProperties": false, "required": ["kind"],
+          "properties": { "kind": { "const": "hold" }, "stance": { "$ref": "#/$defs/stance" } }
+        }
+      ]
+    },
+    "condition": {
+      "description": "Exactly one condition key. Evaluated per squad each executor poll while the squad is running its plan.",
+      "oneOf": [
+        {
+          "title": "strength_below: number in (0,1]",
+          "type": "object", "additionalProperties": false, "required": ["strength_below"],
+          "properties": { "strength_below": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "description": "Live HP / starting HP of the squad is below this." } }
+        },
+        {
+          "title": "time_after_s: seconds",
+          "type": "object", "additionalProperties": false, "required": ["time_after_s"],
+          "properties": { "time_after_s": { "$ref": "#/$defs/seconds", "description": "Battle clock (not squad clock) has reached this many seconds." } }
+        },
+        {
+          "title": "enemy_spotted: {radius, near?}",
+          "type": "object", "additionalProperties": false, "required": ["enemy_spotted"],
+          "properties": {
+            "enemy_spotted": {
+              "type": "object", "additionalProperties": false, "required": ["radius"],
+              "properties": {
+                "radius": { "$ref": "#/$defs/radius" },
+                "near": { "$ref": "#/$defs/id", "description": "Waypoint. Omit to mean the squad's own position." }
+              }
+            }
+          }
+        },
+        {
+          "title": "area_taken: {at, radius}",
+          "type": "object", "additionalProperties": false, "required": ["area_taken"],
+          "properties": {
+            "area_taken": {
+              "type": "object", "additionalProperties": false, "required": ["at", "radius"],
+              "properties": { "at": { "$ref": "#/$defs/id" }, "radius": { "$ref": "#/$defs/radius" } },
+              "description": "Squad has a live unit inside the circle and no visible enemy is inside it."
+            }
+          }
+        },
+        {
+          "title": "squad_destroyed: squad id",
+          "type": "object", "additionalProperties": false, "required": ["squad_destroyed"],
+          "properties": { "squad_destroyed": { "$ref": "#/$defs/id", "description": "Another squad of this plan has no live units." } }
+        }
+      ]
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "when", "do"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "when": { "$ref": "#/$defs/condition" },
+        "do": { "$ref": "#/$defs/action" }
+      }
+    }
+  }
+}

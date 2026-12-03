@@ -1,0 +1,60 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "germany",
+  "title": "Pincer on the hill and village, then converge on the bridge",
+  "summary": "North group takes the hill, south group takes the village. When the hill is taken the north group sweeps toward the bridge; when the village is taken the south group does. If one group is wiped out the other hunts.",
+  "retreat_to": "GerRally",
+  "waypoints": {
+    "NorthStaging": { "x": 24, "y": 22 },
+    "SouthStaging": { "x": 28, "y": 60 }
+  },
+  "squads": [
+    {
+      "id": "north",
+      "units": ["GRifle1", "GRifle2", "GMg1", "GAt1"],
+      "orders": [
+        { "kind": "move", "to": "NorthStaging" },
+        { "kind": "attack_move", "to": "Hill" },
+        { "kind": "hold", "duration_s": 60 },
+        { "kind": "attack_move", "to": "Bridge" },
+        { "kind": "hunt" }
+      ],
+      "triggers": [
+        { "id": "hill_done", "when": { "area_taken": { "at": "Hill", "radius": 6 } }, "do": { "kind": "attack_move", "to": "Bridge" } },
+        { "id": "broken", "when": { "strength_below": 0.3 }, "do": { "kind": "move" } },
+        { "id": "south_gone", "when": { "squad_destroyed": "south" }, "do": { "kind": "hunt" } }
+      ]
+    },
+    {
+      "id": "south",
+      "units": ["GRifle3", "GMg2", "GAt2", "GMed1", "GMed2"],
+      "start_delay_s": 15,
+      "orders": [
+        { "kind": "move", "to": "SouthStaging" },
+        { "kind": "attack_move", "to": "Village" },
+        { "kind": "attack_move", "to": "Bridge" },
+        { "kind": "hunt" }
+      ],
+      "triggers": [
+        { "id": "village_done", "when": { "area_taken": { "at": "Village", "radius": 8 } }, "do": { "kind": "attack_move", "to": "Bridge" } },
+        { "id": "broken", "when": { "strength_below": 0.3 }, "do": { "kind": "move" } },
+        { "id": "north_gone", "when": { "squad_destroyed": "north" }, "do": { "kind": "hunt" } }
+      ]
+    },
+    {
+      "id": "reserve",
+      "units": ["GMed3", "GHeavy1", "GHow1"],
+      "start_delay_s": 60,
+      "stance": "return_fire",
+      "orders": [
+        { "kind": "move", "to": "GerRally" },
+        { "kind": "hold", "duration_s": 120 },
+        { "kind": "attack_move", "to": "Bridge" }
+      ],
+      "triggers": [
+        { "id": "contact", "when": { "enemy_spotted": { "radius": 10 } }, "do": { "kind": "attack_move", "to": "Bridge", "stance": "attack_anything" } },
+        { "id": "deadline", "when": { "time_after_s": 600 }, "do": { "kind": "hunt" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "scenario": "placeholder-80x80 (TODO-TBD Q15: scale, units, map not decided)",
+  "map": {
+    "width": 80,
+    "height": 80
+  },
+  "time_limit_s": 900,
+  "sides": [
+    "germany",
+    "usa"
+  ],
+  "unit_types": {
+    "rifle_squad": {
+      "mobile": true,
+      "points": 10
+    },
+    "mg_team": {
+      "mobile": true,
+      "points": 14
+    },
+    "at_team": {
+      "mobile": true,
+      "points": 14
+    },
+    "medium_tank": {
+      "mobile": true,
+      "points": 60
+    },
+    "heavy_tank": {
+      "mobile": true,
+      "points": 110
+    },
+    "tank_destroyer": {
+      "mobile": true,
+      "points": 90
+    },
+    "howitzer": {
+      "mobile": true,
+      "points": 70
+    }
+  },
+  "units": [
+    {
+      "id": "GRifle1",
+      "type": "rifle_squad",
+      "side": "germany"
+    },
+    {
+      "id": "GRifle2",
+      "type": "rifle_squad",
+      "side": "germany"
+    },
+    {
+      "id": "GRifle3",
+      "type": "rifle_squad",
+      "side": "germany"
+    },
+    {
+      "id": "GMg1",
+      "type": "mg_team",
+      "side": "germany"
+    },
+    {
+      "id": "GMg2",
+      "type": "mg_team",
+      "side": "germany"
+    },
+    {
+      "id": "GAt1",
+      "type": "at_team",
+      "side": "germany"
+    },
+    {
+      "id": "GAt2",
+      "type": "at_team",
+      "side": "germany"
+    },
+    {
+      "id": "GMed1",
+      "type": "medium_tank",
+      "side": "germany"
+    },
+    {
+      "id": "GMed2",
+      "type": "medium_tank",
+      "side": "germany"
+    },
+    {
+      "id": "GMed3",
+      "type": "medium_tank",
+      "side": "germany"
+    },
+    {
+      "id": "GHeavy1",
+      "type": "heavy_tank",
+      "side": "germany"
+    },
+    {
+      "id": "GHow1",
+      "type": "howitzer",
+      "side": "germany"
+    },
+    {
+      "id": "URifle1",
+      "type": "rifle_squad",
+      "side": "usa"
+    },
+    {
+      "id": "URifle2",
+      "type": "rifle_squad",
+      "side": "usa"
+    },
+    {
+      "id": "URifle3",
+      "type": "rifle_squad",
+      "side": "usa"
+    },
+    {
+      "id": "UMg1",
+      "type": "mg_team",
+      "side": "usa"
+    },
+    {
+      "id": "UMg2",
+      "type": "mg_team",
+      "side": "usa"
+    },
+    {
+      "id": "UAt1",
+      "type": "at_team",
+      "side": "usa"
+    },
+    {
+      "id": "UAt2",
+      "type": "at_team",
+      "side": "usa"
+    },
+    {
+      "id": "UMed1",
+      "type": "medium_tank",
+      "side": "usa"
+    },
+    {
+      "id": "UMed2",
+      "type": "medium_tank",
+      "side": "usa"
+    },
+    {
+      "id": "UMed3",
+      "type": "medium_tank",
+      "side": "usa"
+    },
+    {
+      "id": "UTd1",
+      "type": "tank_destroyer",
+      "side": "usa"
+    },
+    {
+      "id": "UHow1",
+      "type": "howitzer",
+      "side": "usa"
+    }
+  ],
+  "named_points": {
+    "GerStart": {
+      "x": 8,
+      "y": 40
+    },
+    "UsaStart": {
+      "x": 72,
+      "y": 40
+    },
+    "Bridge": {
+      "x": 40,
+      "y": 40
+    },
+    "Hill": {
+      "x": 36,
+      "y": 18
+    },
+    "Village": {
+      "x": 50,
+      "y": 62
+    },
+    "GerRally": {
+      "x": 6,
+      "y": 38
+    },
+    "UsaRally": {
+      "x": 74,
+      "y": 42
+    }
+  }
+}

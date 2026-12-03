@@ -1,0 +1,15 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "germany",
+  "title": "Minimal: everyone attack-moves to the bridge, then hunts",
+  "squads": [
+    {
+      "id": "all",
+      "units": ["GRifle1", "GRifle2", "GRifle3", "GMg1", "GMg2", "GAt1", "GAt2", "GMed1", "GMed2", "GMed3", "GHeavy1", "GHow1"],
+      "orders": [
+        { "kind": "attack_move", "to": "Bridge" },
+        { "kind": "hunt" }
+      ]
+    }
+  ]
+}
