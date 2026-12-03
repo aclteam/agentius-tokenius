@@ -62,28 +62,28 @@ Assign one person to each track on day one. Keep these owners through the first 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| M1 | Create the mod from the Mod SDK; pin the engine version | S10 | Akezhan | todo | |
-| M2 | Strip economy, production and base building from the mod | M1 | Akezhan | todo | |
-| M3 | Spawn armies in deploy zones from a scenario file (points-budget roster) | M2 | Akezhan | todo | |
-| M4 | Germany faction: infantry units in YAML (rifle squad, MG team, AT team) | M1 | Akezhan | todo | |
-| M5 | Germany faction: vehicles and artillery in YAML (medium tank, heavy tank, howitzer) | M1 | Akezhan | todo | |
-| M6 | USA faction: infantry units in YAML | M1 | Akezhan | todo | |
-| M7 | USA faction: vehicles and artillery in YAML | M1 | Akezhan | todo | |
-| M8 | Weapons, armour types and damage table (`Versus`) | M4–M7 | Akezhan | todo | |
-| M9 | Suppression / morale via conditions (crib from WW3MOD) | M4, M6 | Akezhan | todo | |
-| M10 | Per-unit **point value** (used for balance and for the win condition) | M4–M7 | Akezhan | todo | |
-| M11 | Win condition: time limit → side with the lower % of starting army value loses | M10 | Akezhan | todo | |
-| M12 | Fog of war during the battle (line of sight only) 🔸 Q34 | M1 | Akezhan | todo | |
+| M1 | Create the mod from the Mod SDK; pin the engine version | S10 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M2 | Strip economy, production and base building from the mod | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M3 | Spawn armies in deploy zones from a scenario file (points-budget roster) | M2 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M4 | Germany faction: infantry units in YAML (rifle squad, MG team, AT team) | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M5 | Germany faction: vehicles and artillery in YAML (medium tank, heavy tank, howitzer) | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M6 | USA faction: infantry units in YAML | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M7 | USA faction: vehicles and artillery in YAML | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M8 | Weapons, armour types and damage table (`Versus`) | M4–M7 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M9 | Suppression / morale via conditions (crib from WW3MOD) | M4, M6 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M10 | Per-unit **point value** (used for balance and for the win condition) | M4–M7 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M11 | Win condition: time limit → side with the lower % of starting army value loses | M10 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| M12 | Fog of war during the battle (line of sight only) 🔸 Q34 | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
 
 ### 1B. Map & art 🔸 Q36
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| A1 | Minimal tileset: grass, road, forest, river/bridge, village (placeholder) | M1 | Akezhan | todo | |
-| A2 | First map (~64–96 cells) with deploy zones for both sides 🔸 Q15 | A1 | Akezhan | todo | |
-| A3 | Placeholder sprites: German units | M1 | Akezhan | todo | |
-| A4 | Placeholder sprites: USA units | M1 | Akezhan | todo | |
-| A5 | Sprite spec doc (facings, frames, sizes) for future production art | A3 | Akezhan | todo | |
+| A1 | Minimal tileset: grass, road, forest, river/bridge, village (placeholder) | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| A2 | First map (~64–96 cells) with deploy zones for both sides 🔸 Q15 | A1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| A3 | Placeholder sprites: German units | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| A4 | Placeholder sprites: USA units | M1 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
+| A5 | Sprite spec doc (facings, frames, sizes) for future production art | A3 | Akezhan | done | branch p1-mod (local) @ 4740377d55; see ATL-MOD-NOTES.md |
 
 ### 1C. Headless battle runner
 
