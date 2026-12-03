@@ -99,16 +99,16 @@ Assign one person to each track on day one. Keep these owners through the first 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| P1 | Plan protocol v0: JSON Schema (squads, waypoints, orders, stances) | – | Akezhan | todo | |
-| P2 | Add conditional triggers to the schema (strength %, enemy spotted, area taken, timer) | P1 | Akezhan | todo | |
-| P3 | 3–5 hand-written example plans that cover every feature | P2 | Akezhan | todo | |
-| P4 | Validator: schema check + semantic checks (unknown units, off-map points, bad squad refs) | P2 | Akezhan | todo | |
-| P5 | Compiler: validated JSON plan → Lua | P4 | Akezhan | todo | |
+| P1 | Plan protocol v0: JSON Schema (squads, waypoints, orders, stances) | – | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
+| P2 | Add conditional triggers to the schema (strength %, enemy spotted, area taken, timer) | P1 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
+| P3 | 3–5 hand-written example plans that cover every feature | P2 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
+| P4 | Validator: schema check + semantic checks (unknown units, off-map points, bad squad refs) | P2 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
+| P5 | Compiler: validated JSON plan → Lua | P4 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
 | P6 | `executor.lua`: squads + move/attack/hold orders | P5, S6 | Akezhan | todo | |
 | P7 | `executor.lua`: squad regroup / leash logic (no formations in OpenRA) | P6 | Akezhan | todo | |
 | P8 | `executor.lua`: trigger engine evaluating conditions each tick | P6 | Akezhan | todo | |
 | P9 | Fog-honest condition primitives (only what the side can see) | P8, M12 | Akezhan | todo | |
-| P10 | Lua determinism lint (no `pairs` over actors, no unsynced randomness) | P6 | Akezhan | todo | |
+| P10 | Lua determinism lint (no `pairs` over actors, no unsynced randomness) | P6 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
 | P11 | End-to-end: example plans run in the runner and produce a replay | P8, R2 | Akezhan | todo | |
 
 ## Phase 3 — LLM pipeline (Python harness)
