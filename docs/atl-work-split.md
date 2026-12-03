@@ -104,9 +104,9 @@ Assign one person to each track on day one. Keep these owners through the first 
 | P3 | 3–5 hand-written example plans that cover every feature | P2 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
 | P4 | Validator: schema check + semantic checks (unknown units, off-map points, bad squad refs) | P2 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
 | P5 | Compiler: validated JSON plan → Lua | P4 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
-| P6 | `executor.lua`: squads + move/attack/hold orders | P5, S6 | Akezhan | todo | |
-| P7 | `executor.lua`: squad regroup / leash logic (no formations in OpenRA) | P6 | Akezhan | todo | |
-| P8 | `executor.lua`: trigger engine evaluating conditions each tick | P6 | Akezhan | todo | |
+| P6 | `executor.lua`: squads + move/attack/hold orders | P5, S6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
+| P7 | `executor.lua`: squad regroup / leash logic (no formations in OpenRA) | P6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
+| P8 | `executor.lua`: trigger engine evaluating conditions each tick | P6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
 | P9 | Fog-honest condition primitives (only what the side can see) | P8, M12 | Akezhan | todo | |
 | P10 | Lua determinism lint (no `pairs` over actors, no unsynced randomness) | P6 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
 | P11 | End-to-end: example plans run in the runner and produce a replay | P8, R2 | Akezhan | todo | |
