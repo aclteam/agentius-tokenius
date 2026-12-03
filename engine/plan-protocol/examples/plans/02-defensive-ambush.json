@@ -10,7 +10,7 @@
   "squads": [
     {
       "id": "ambush",
-      "units": ["URifle1", "URifle2", "UMg1", "UMg2", "UAt1", "UAt2"],
+      "units": ["URifle1", "URifle2", "URifle3", "UMg1", "UMg2", "UAt1", "UAt2"],
       "stance": "hold_fire",
       "orders": [
         { "kind": "move", "to": "HillTop" },

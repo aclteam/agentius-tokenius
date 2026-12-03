@@ -1,0 +1,8 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "germany",
+  "squads": [
+    { "id": "a", "units": ["GRifle1"], "stance": "berserk", "orders": [{ "kind": "charge", "to": "Bridge" }],
+      "triggers": [{ "id": "t", "when": { "strength_below": 40 }, "do": { "kind": "hunt" } }] }
+  ]
+}

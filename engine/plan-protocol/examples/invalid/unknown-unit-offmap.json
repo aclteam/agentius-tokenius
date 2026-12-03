@@ -1,0 +1,8 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "germany",
+  "waypoints": { "Nowhere": { "x": 200, "y": 5 } },
+  "squads": [
+    { "id": "a", "units": ["GRifle1", "Panther9"], "orders": [{ "kind": "move", "to": "Nowhere" }, { "kind": "attack_move", "to": "Atlantis" }] }
+  ]
+}

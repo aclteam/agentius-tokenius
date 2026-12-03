@@ -211,9 +211,9 @@ def validate_plan(plan, scenario=None):
 
     # --- plan-level hints
     if scenario is not None:
-        for uid in sorted(units):
-            if units[uid]["side"] == plan["side"] and uid not in unit_owner:
-                rep.warn("UNASSIGNED-UNIT", "/squads", "unit '%s' is in no squad and will never receive orders" % uid)
+        idle = [uid for uid in sorted(units) if units[uid]["side"] == plan["side"] and uid not in unit_owner]
+        if idle:
+            rep.warn("UNASSIGNED-UNIT", "/squads", "%d unit(s) in no squad will never receive orders: %s" % (len(idle), ", ".join(idle)))
     used = set()
     if "retreat_to" in plan:
         used.add(plan["retreat_to"])
