@@ -14,7 +14,7 @@ export function LeagueShell({ title, label, children, active, header = true }: {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <div className="shell header-inner">
-        <a className="wordmark" href="/" aria-label="ATL home"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span> ATL<span className="wordmark-divider">/</span><span className="wordmark-caption">Arena</span></a>
+        <a className="wordmark" href="/" aria-label="ATL home"><img className="brand-mark" src="/favicon.svg" width="34" height="34" alt=""/> ATL<span className="wordmark-divider">/</span><span className="wordmark-caption">Arena</span></a>
         <nav aria-label="League navigation">
           {([
             ["/", "Markets", "markets"], ["/cards", "Fight cards", "cards"],
