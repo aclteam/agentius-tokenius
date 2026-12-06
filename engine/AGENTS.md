@@ -28,7 +28,7 @@ In the **Agentius Tokenius League (ATL)**, LLMs act as army generals in historic
 
 ### Engine fork (`../../openra-spike/` from this folder, next to the repo)
 
-One git repository with several worktrees, based on OpenRA `bleed` @ `b70cab2b43` (pinned; don't float). Remotes: `origin` is upstream OpenRA (never push ATL work there); `atl` is the private backup `akezhanmussa/openra-atl`, which is **still empty (push pending)**. All ATL engine work therefore exists only on Akezhan's laptop.
+One git repository with several worktrees, based on OpenRA `bleed` @ `b70cab2b43` (pinned; don't float). Remotes: `origin` is upstream OpenRA (never push ATL work there); `atl` is the private backup `akezhanmussa/openra-atl` (13 branches pushed 2026-12-06, Actions disabled). Push after new engine commits.
 
 | Worktree | Branch @ tip | Holds |
 |---|---|---|
@@ -74,7 +74,7 @@ python3 -I run_battle.py examples/germany.json examples/usa.json \
 | Harness to runner (L10) | **todo**; needs the roster decision below first |
 | Replay media (V1-V5) | V1, V2, V4 in progress; V3 (event log) todo; V5 review. No live render accepted yet |
 
-**Next for the fork:** push to `openra-atl`, then enable the R5 workflow (steps in `runner/README.md`; keep Actions disabled for the first push, disable upstream's `ci.yml`, add the `AT_DEPLOY_KEY` secret). The runner README's "the engine fork has no remote" predates the `atl` remote.
+**Next for the fork:** enable the R5 workflow (steps in `runner/README.md`: add the `AT_DEPLOY_KEY` secret, enable Actions, disable upstream's `ci.yml`).
 
 ## Open decisions
 

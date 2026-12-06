@@ -3,7 +3,7 @@
 Map + 2 plans + seed in, `result.json` + replay + battle map out. No lobby, no LLM calls.
 
 This folder holds only our wrapper scripts and data. The engine, mod, plan executor and Dockerfile live in the local
-OpenRA fork (branch `p1-runner`, worktree `openra-spike/OpenRA-runner`; not pushed anywhere).
+OpenRA fork (branch `p1-runner`, worktree `openra-spike/OpenRA-runner`; backed up to the private `akezhanmussa/openra-atl`).
 
 ## Run a battle
 
@@ -69,14 +69,14 @@ for as long as a battle must stay re-runnable; rebuilding the same commit does n
 python3 -I check_determinism.py --image atl-runner [--seed N] [--time-limit S] [PLAN_A PLAN_B]
 ```
 
-**This is not running as CI.** The engine fork has no remote, so nothing runs automatically. `hooks/pre-push` is a
+**This is not running as CI.** Actions are disabled in the private fork repo, so nothing runs automatically. `hooks/pre-push` is a
 sample that is not installed, and it only sees changes in this repo, not in the fork.
 
-A GitHub workflow is committed locally on `p1-runner` (`28429a2818`, `.github/workflows/atl-determinism.yml`) and has
+A GitHub workflow is committed on `p1-runner` (`28429a2818`, `.github/workflows/atl-determinism.yml`) and has
 never run on GitHub. To turn it on:
 
-1. `gh auth login`, create a **private standalone** repo (not a fork), and keep Actions disabled for the first push.
-2. Push the branches, then enable Actions and disable upstream's `ci.yml` ("Continuous Integration"): it runs on every
+1. Done: the private standalone repo exists and the branches are pushed.
+2. Enable Actions and disable upstream's `ci.yml` ("Continuous Integration"): it runs on every
    push and includes a Windows job.
 3. This repo is private, so the workflow needs read access: add a read-only deploy key to it and store the private half
    in the fork repo as the secret `AT_DEPLOY_KEY`. Until then the workflow fails without running the check.
