@@ -26,6 +26,8 @@ python3 -m harness.replay_upload --help
 | `selection.py` | Evaluator roster proposal and human approval (L8, L9) |
 | `planning.py` | One call per side, validation, publishing both plans together (L6) |
 | `failure.py`, `telegram.py` | Rejected-plan notice and Telegram delivery (L7) |
+| `battle_job.py` | Saved battle claim, runner context checks, and verified artifacts (L10) |
+| `battle_media.py` | Docker capture, overlay and private premiere staging (V1, V4, V5) |
 | `replay_overlay.py`, `replay_upload.py` | ASS overlay and presigned PUT upload (V4, V5) |
 
 ## Rules that the code relies on
@@ -43,7 +45,7 @@ python3 -m harness.replay_upload --help
 
 ## Not connected yet
 
-- **L10 (battle job) is not implemented.** Read [`../engine/runner/HANDOVER-L10.md`](../engine/runner/HANDOVER-L10.md) first: the harness and runner disagree on scenario name, rosters, side names, unit and map IDs and other details, and the roster-ownership decision there is open. Do not settle it silently.
+- **L10 live acceptance is pending.** See [`../engine/runner/HANDOVER-L10.md`](../engine/runner/HANDOVER-L10.md) for asset mismatches and the open roster-ownership decision. The adapter requires approved rosters to match the selected runner map.
 - The fixture's map, unit and zone IDs are placeholders and do not run on the engine.
 - Nothing here calls the website's job API ([`../web/ops/README.md`](../web/ops/README.md)).
-- The overlay needs a strength timeline that the runner does not produce yet (V3).
+- The runner exports the strength timeline for the overlay. Verify telemetry and video alignment on a live battle.

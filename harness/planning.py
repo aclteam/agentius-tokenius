@@ -20,19 +20,7 @@ _validator = import_module("engine.plan-protocol.atlplan.validate")
 _strict_json = import_module("engine.plan-protocol.atlplan.jsonschema_lite").loads_strict
 
 
-def generate_plans(
-    client: OpenRouterClient,
-    scenario: Scenario,
-    *,
-    approval: ScenarioApproval,
-    context: dict,
-    models: dict[Side, str],
-    capabilities: str,
-    output: Path,
-    notify: Callable[[InvalidPlanNotice], None],
-) -> None:
-    """Publish a JSON object keyed by side after both plans pass P4 validation."""
-    approval.verify(scenario)
+def validate_plan_context(scenario: Scenario, context: dict) -> None:
     context_errors = _validator.validate_scenario(context)
     if context_errors:
         raise ValueError("Invalid plan context: " + " | ".join(context_errors))
@@ -46,6 +34,22 @@ def generate_plans(
             or context.get("time_limit_s", scenario.time_limit_s) != scenario.time_limit_s
             or actual != expected):
         raise ValueError("Plan context does not match the approved scenario and armies")
+
+
+def generate_plans(
+    client: OpenRouterClient,
+    scenario: Scenario,
+    *,
+    approval: ScenarioApproval,
+    context: dict,
+    models: dict[Side, str],
+    capabilities: str,
+    output: Path,
+    notify: Callable[[InvalidPlanNotice], None],
+) -> None:
+    """Publish a JSON object keyed by side after both plans pass P4 validation."""
+    approval.verify(scenario)
+    validate_plan_context(scenario, context)
     context = {**context, "time_limit_s": scenario.time_limit_s}
     if set(models) != {"axis", "allies"}:
         raise ValueError("Provide a model for axis and allies")

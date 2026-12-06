@@ -1,6 +1,9 @@
 # L10 handover: calling the battle runner from the harness
 
-For Shamil. L10 is **not implemented**; `harness/` is unchanged. Checked on 2026-12-06 against AT `f9af33a` and fork
+The manual handoff below documents the original runner interface and remaining asset mismatches.
+[`harness.battle_job`](../../README.md#running-a-saved-battle-job) now implements the battle invocation and
+artifact checks for an approved scenario with matching runner rosters. Live acceptance and roster ownership
+remain open. The original interface was checked on 2026-12-06 against AT `f9af33a` and fork
 `p1-runner` (`8d4cf2db59`, same engine code as `28429a2818`), by reading the code and by running `generate_plans` with a
 mocked LLM against the runner's real scenario context.
 
@@ -81,7 +84,7 @@ p = subprocess.run(
   (`result.sides.<side>.plan_sha256` identifies the plan that ran).
 * The runner does not check approval.
 
-## Decision needed before L10
+## Roster ownership decision
 
 Who owns the rosters: the harness builds its `Scenario` from the map (works now), or the runner gains an option to
 take the approved armies (runner change, needed for L8 to have any effect). Related: Q15 in the plan.

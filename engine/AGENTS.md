@@ -71,8 +71,8 @@ python3 -I run_battle.py examples/germany.json examples/usa.json \
 | Runner (R1-R4) | done; image is local only (no registry), native amd64 untested |
 | Determinism CI (R5) | **review**: `ci.sh` passes by hand; the GitHub workflow has never run |
 | Plan protocol and executor (P1-P11) | done |
-| Harness to runner (L10) | **todo**; needs the roster decision below first |
-| Replay media (V1-V5) | V1, V2, V4 in progress; V3 (event log) todo; V5 review. No live render accepted yet |
+| Harness to runner (L10) | **review**; runs saved claims whose approved rosters match the selected map. Live acceptance is pending |
+| Replay media (V1-V5) | **review**; live render, camera, telemetry, overlay and upload acceptance are pending |
 
 **Next for the fork:** enable the R5 workflow (steps in `runner/README.md`: add the `AT_DEPLOY_KEY` secret, enable Actions, disable upstream's `ci.yml`).
 
@@ -80,7 +80,7 @@ python3 -I run_battle.py examples/germany.json examples/usa.json \
 
 Don't decide these silently; flag them and ask.
 
-- **Roster ownership (before L10):** the runner takes armies from the map's `scenario.yaml`. Either the harness copies the map's rosters, or the runner learns to accept approved armies (needed for L8 to have any effect). Other harness/runner mismatches (side names, unit ids, zones, time limit) are listed in `HANDOVER-L10.md`.
+- **Roster ownership:** the runner takes armies from the map's `scenario.yaml`. L10 checks that the approved rosters match. Accepting a different approved L8 roster requires a runner change. Other harness/runner mismatches (side names, unit IDs, zones, time limit) are listed in `runner/HANDOVER-L10.md`.
 - **Q14** stack: the code follows the suggested OpenRA + Lua + Python + Docker stack, but the plan still lists it as TBD.
 - **Q15** battle scale (rosters, budgets, time limit, map size, named points).
 - **Q34** fog: on; trigger conditions respect it, the `hunt` order does not.

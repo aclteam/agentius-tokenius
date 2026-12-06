@@ -117,24 +117,24 @@ Assign one person to each track on day one. Keep these owners through the first 
 |---|---|---|---|---|---|
 | L1 | Capabilities doc generator: unit stats from YAML + map zones → text for the prompt | M8, A2 | Shamil | review | The generator reads resolved OpenRA actor and weapon rules and map markers. CLI and L3 prompt integration tests passed with representative fixtures. Verification against the M8 and A2 assets on `p1-mod` is pending. |
 | L2 | Scenario file format: armies, map, time limit, historical context | – | Shamil | done | Version 1 JSON loader and example fixture with placeholder engine asset IDs ([`8bafcac`](https://github.com/akezhanmussa/agentius-tokenius/commit/8bafcac)). Seven automated loader tests passed (`d70b804`). |
-| L3 | Prompt builder: rules + capabilities + full info (map, both armies, enemy positions) | L1, L2, P2 for acceptance | Shamil | in progress | The prompt builder uses supplied rules and capabilities and includes both armies and their starting zones. Tests use the L2 fixture for both sides (`d70b804`). F1 integration is deferred pending the engine decision. |
+| L3 | Prompt builder: rules + capabilities + full info (map, both armies, enemy positions) | L1, L2, P2 for acceptance | Shamil | review | L6 uses the prompt builder with the plan schema, scenario context, capabilities, and both armies' starting zones. Fixture tests passed. Verify both plans with a real ATL scenario and capabilities generated from its map and unit rules. |
 | L4 | LLM client with model registry and weight classes (frontier / lightweight) | – | Shamil | done | One-shot OpenRouter client and explicit model registry for both weight classes. Mocked client tests passed. [Commit `53be755`](https://github.com/akezhanmussa/agentius-tokenius/commit/53be755) |
 | L5 | Cost tracking + hard stop at $10/month | L4 | Shamil | done | Shared SQLite ledger reserves against the $10 UTC monthly cap and settles reported costs. Automated tests cover blocking, persistence, and missing billing data. A live OpenRouter billing check for L4 and L5 is deferred. [Commit `8bafcac`](https://github.com/akezhanmussa/agentius-tokenius/commit/8bafcac) |
 | L6 | Plan generation: one call per side → validator → store the plan | L3, L4, P4 | Shamil | review | One call per side on the success path, with P4 validation and publication of both plans together. Tested with mock completions. |
 | L7 | Failure flow: invalid plan → notify the team (Slack/Telegram/email), no auto-repair | L6 for integration | Shamil | review | L6 calls the notifier once and aborts a rejected attempt. The Telegram adapter is tested with mock delivery. Live group delivery is pending configuration. |
 | L8 | Evaluator LLM: propose balanced armies for a historical matchup using point values | L4, M10 | Shamil | review | Proposes rosters from a supplied points catalog and checks factions, deployment zones, point budgets, and point difference. Tested with mock completions. |
 | L9 | Human sign-off step for each scenario (armies + map) before planning opens | L8 | Shamil | review | Planning requires reviewer approval tied to the exact scenario. A change to the map or rosters requires fresh approval. |
-| L10 | Battle job: validated plans → runner → result + replay stored | L6, R4 | Shamil | todo | |
+| L10 | Battle job: validated plans → runner → result + replay stored | L6, R4 | Shamil | review | Saved battle claims run through the runner adapter with context checks, a single-run reservation, and verified artifacts. Mock runner tests passed. A live run needs the matching engine or image and an approved scenario. |
 
 ## Phase 4 — Replays & media 🔸 Q35
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| V1 | Replay → MP4 render in Docker (Xvfb + ffmpeg) | R3, S9 | Shamil | in progress | `engine/render/` adds a capture image and wraps R3 artifact playback. A live smoke test needs a graphical ATL image with the S9 patch and a real replay. |
-| V2 | Auto-camera: follow the biggest engagement | V1 | Shamil | in progress | The wrapper forwards the camera setting to the fork's ReplayDirector. Verify the setting and camera behavior with the matching S9 build. |
-| V3 | Event log from the battle (kills, squad strength, zone control) → JSON | R1 | Shamil | todo | |
-| V4 | Overlay on the video: names of the two models, army value bars, timer | V1, V3 | Shamil | in progress | ASS overlay generator tested with strength samples and runner result data. Engine telemetry and a rendered replay are needed for acceptance. |
-| V5 | Upload the rendered video to storage / video host | V1 | Shamil | review | MP4 upload adapter for presigned HTTPS PUT URLs tested with mocked transport. A private storage destination and rendered replay are needed for live verification. |
+| V1 | Replay → MP4 render in Docker (Xvfb + ffmpeg) | R3, S9 | Shamil | review | `engine/render/` adds Docker capture of R3 artifacts. The media command is tested with mocked Docker calls. Live acceptance with a graphical ATL image and real replay is deferred. |
+| V2 | Auto-camera: follow the biggest engagement | V1 | Shamil | review | The wrapper forwards the camera setting to the fork's S9 ReplayDirector. Visual acceptance with the matching graphical build and a real replay is deferred. |
+| V3 | Event log from the battle (kills, squad strength, zone control) → JSON | R1 | Shamil | review | Runner-generated maps record roster unit losses, squad strength, and occupancy for areas used by plan triggers. The runner exports event and strength JSON. Verify live telemetry and determinism with the ATL build. |
+| V4 | Overlay on the video: names of the two models, army value bars, timer | V1, V3 | Shamil | review | Media command consumes runner strengths and burns the ASS overlay into the captured MP4 with FFmpeg. Docker orchestration tested with mocks. Verify tick-zero alignment on a real render. |
+| V5 | Upload the rendered video to storage / video host | V1 | Shamil | review | Media command uploads to the battle's private replay key and writes the website staging payload. Mocked delivery passed. Verify with private storage and a rendered replay. |
 
 ## Phase 5 — Website
 

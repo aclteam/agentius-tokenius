@@ -46,6 +46,11 @@ Unit ids are `G`/`U` + `Rifle|Mg|At|Med|Heavy|How` + number. Examples: `examples
 | `map.oramap` | the exact map that ran: terrain, both armies, compiled plans, executor. Needed to play the replay |
 | `inputs/` | the two plan files and the scenario context |
 | `engine.log` | engine stdout, including executor trigger lines |
+| `events.json` | change-only telemetry for destroyed roster units, squad health, and occupancy control within areas referenced by `area_taken` plan triggers |
+| `strengths.json` | timed surviving point values in permille for replay overlays, ending at the authoritative result |
+
+If telemetry extraction fails, the official result and replay are still saved.
+Inspect `telemetry-error.json` and `engine.log` before preparing the video.
 
 To play a replay elsewhere, put `map.oramap` in `<support dir>/maps/atl/{DEV_VERSION}/` (literal braces) first.
 
