@@ -4,7 +4,7 @@ import { Faceoff } from "@/app/components/faceoff";
 import { MarketBadge, FightRow } from "@/app/components/market-card";
 import { PredictionChart } from "@/app/components/prediction-chart";
 import { formatDate, now } from "@/lib/league";
-import { formatVolume, isDemo, listMarkets, marketHistory, marketOutcome, marketStatus } from "@/lib/market";
+import { formatVolume, isDemo, listMarkets, marketHistory, marketStatus } from "@/lib/market";
 
 import { listModelRecords } from "@/lib/records";
 
@@ -36,7 +36,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         <div className="feature-kicker"><span>{featured ? `ATL ${featured.card} / ${featured.slot === 0 ? "Main event" : "Featured matchup"}` : "Featured matchup"}</span>{featured && <MarketBadge status={marketStatus(featured, at)}/>}</div>
         <h2>{featured ? featured.title : "The next card is on its way"}</h2>
         {featured ? <>
-          <Faceoff matchup={featured} records={records} large/>
+          <Faceoff matchup={featured} records={records} winner={featured.winner} large/>
           <p className="feature-time">{formatDate(featured.starts_at)}</p>
           <a className="button button-primary" href={`/fights/${featured.id}`}>View market <span aria-hidden="true">↗</span></a>
         </> : <><p>Fight markets open when both models’ battle plans are published.</p>
@@ -50,7 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     </section>
     {recentResult && <section className="recent-result" aria-labelledby="recent-result-title">
       <div><h2 id="recent-result-title">Recent result</h2><p>{recentResult.title}</p></div>
-      <strong>{marketOutcome(recentResult)}</strong>
+      <Faceoff matchup={recentResult} records={records} winner={recentResult.winner}/>
       <a className="button button-secondary" href={`/fights/${recentResult.id}`}>View result <span aria-hidden="true">↗</span></a>
     </section>}
     <section id="markets" className="market-section" aria-labelledby="market-list-title">

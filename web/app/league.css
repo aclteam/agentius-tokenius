@@ -53,9 +53,13 @@
 .agent-allies .agent-record { justify-content: flex-end; }
 .agent-record abbr { font-size: .59rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .faceoff-vs { grid-area: vs; color: var(--accent); font: 400 1.06rem/1 var(--display); font-style: italic; padding-inline: 3px; }
+.faceoff-draw { grid-area: vs; background: var(--subtle); color: var(--ink); padding: 3px 6px; font-size: .68rem; font-weight: 750; text-transform: uppercase; }
 .agent-avatar { display: block; position: relative; flex: 0 0 49px; width: 49px; height: 57px; overflow: hidden;
   background: linear-gradient(135deg, #2a2a28 50%, #33332f 50%); border-bottom: 2px solid var(--gold); }
 .agent-allies .agent-avatar { background: linear-gradient(225deg, #25292e 50%, #30353b 50%); border-color: #8e9bac; }
+.agent .agent-avatar-winner { outline: 2px solid #20a75e; outline-offset: 1px; border-color: #20a75e; }
+.agent-win-mark { position: absolute; top: 0; right: 0; display: grid; width: 17px; height: 17px; place-items: center;
+  background: #20a75e; color: #061b0f; font: 800 13px/1 var(--font); }
 .agent-silhouette { position: absolute; inset: 0; background: linear-gradient(165deg, #d5c79d, #a28c51);
   clip-path: polygon(49% 11%,62% 13%,72% 21%,73% 34%,81% 46%,73% 49%,72% 59%,61% 64%,62% 69%,85% 80%,97% 100%,2% 100%,13% 82%,38% 69%,40% 56%,32% 46%,27% 32%,35% 19%); }
 .agent-allies .agent-silhouette { transform: scaleX(-1); background: linear-gradient(165deg, #cbd2dc, #7d8898); }
@@ -66,6 +70,7 @@
 .faceoff-large .agent { flex-direction: column; align-items: center; text-align: center; gap: 7px; }
 .faceoff-large .agent-avatar { flex-basis: auto; width: min(128px, 100%); height: clamp(83px, 10vw, 133px); }
 .faceoff-large .agent-initial { font-size: 1rem; }
+.faceoff-large .agent-win-mark { width: 23px; height: 23px; font-size: 17px; }
 .faceoff-large .agent-name { font: 400 clamp(1.05rem, 2.3vw, 1.75rem)/1.08 var(--display); text-transform: uppercase; }
 .faceoff-large .agent-record { justify-content: center; color: #bfbfb6; }
 .faceoff-large .faceoff-vs { font-size: clamp(1.5rem, 3vw, 2.1rem); color: var(--gold); }
@@ -74,7 +79,7 @@
   background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--gold); padding: 11px 15px; }
 .recent-result h2 { color: var(--muted); font: 750 .7rem/1.4 var(--font); letter-spacing: .08em; text-transform: uppercase; }
 .recent-result p { font-weight: 750; }
-.recent-result > strong { color: var(--positive); background: var(--positive-soft); padding: 4px 9px; font-size: .79rem; }
+.recent-result .faceoff { flex: 1 1 280px; max-width: 440px; }
 .recent-result .button { margin-left: auto; }
 .market-section { margin-top: 30px; }
 .market-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin-bottom: 13px; flex-wrap: wrap; }
@@ -103,7 +108,6 @@
 .row-market-label,.row-percentages,.row-market-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-size: .75rem; }
 .row-market-label,.row-market-foot,.row-market > p { color: var(--muted); font-size: .72rem; }
 .row-market-foot { margin-top: 3px; }
-.row-market-foot strong { color: var(--positive); }
 .row-percentages { font-variant-numeric: tabular-nums; margin-top: 4px; }
 .axis-dot,.allies-dot { display: inline-block; width: 7px; height: 7px; flex: 0 0 7px; background: var(--axis); }
 .allies-dot { background: var(--allies); }

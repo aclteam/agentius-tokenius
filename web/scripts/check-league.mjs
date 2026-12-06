@@ -138,8 +138,8 @@ try {
   const media = `/api/media/${winner}?kind=replay`;
   assert.equal((await get(media)).status, 404);
   assert.doesNotMatch(await (await get("/results")).text(), /fixture\/axis/);
-  assert.doesNotMatch(await (await get("/")).text(), /fixture\/axis wins/);
-  assert.doesNotMatch(await (await get("/cards/999")).text(), /fixture\/axis wins/);
+  assert.doesNotMatch(await (await get("/")).text(), /agent-avatar-winner/);
+  assert.doesNotMatch(await (await get("/cards/999")).text(), /agent-avatar-winner/);
 
   const stage = await query("SELECT MAX(staged_at) AS at FROM staged_results").first();
   while (now() <= stage.at) await new Promise(resolve => setTimeout(resolve, 100));
@@ -151,9 +151,11 @@ try {
   assert.equal(scheduled.outcome, "ok");
   await ops("?action=claim");
   assert.match(await (await get("/results")).text(), /fixture\/axis/);
-  assert.match(await (await get("/")).text(), /fixture\/axis wins/);
+  assert.match(await (await get("/")).text(), /aria-label="fixture\/axis won"/);
   const finishedCard = await (await get("/cards/999")).text();
-  assert.match(finishedCard, /fixture\/axis wins/);
+  assert.match(finishedCard, /class="agent-avatar agent-avatar-winner"/);
+  assert.match(finishedCard, /aria-label="fixture\/axis won"/);
+  assert.match(finishedCard, /class="faceoff-draw">Draw/);
   assert.match(finishedCard, /Win-loss-draw record 1-0-1/);
   assert.match(await (await get("/leaderboard")).text(), /second/);
   assert.match(await (await get("/admin", admin)).text(), /fixture render failure/);

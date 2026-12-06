@@ -5,13 +5,13 @@ import { MarketBadge } from "@/app/components/market-card";
 import { PredictionChart } from "@/app/components/prediction-chart";
 import { currentUser } from "@/lib/auth";
 import { database, DAY, type Fight, formatDate, now, publicFights } from "@/lib/league";
-import { formatVolume, marketHistory, percentage } from "@/lib/market";
+import { formatVolume, marketHistory, percentage, type MarketWinner } from "@/lib/market";
 import { listModelRecords } from "@/lib/records";
 import { parseScenario } from "@/lib/scenario";
 
 export const dynamic = "force-dynamic";
 
-type Result = { winner: string; axis_remaining: number; allies_remaining: number; duration_s: number };
+type Result = { winner: MarketWinner; axis_remaining: number; allies_remaining: number; duration_s: number };
 
 export default async function FightPage({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -53,7 +53,7 @@ export default async function FightPage({ params, searchParams }: {
       <div><h1>{fight.title}</h1><MarketBadge status={status}/></div>
       <p>{fight.weight_class} <span>·</span> Premiere {formatDate(fight.starts_at)}</p>
     </div>
-    <div className="detail-faceoff"><Faceoff matchup={fight} records={records} large/></div>
+    <div className="detail-faceoff"><Faceoff matchup={fight} records={records} winner={result?.winner} large/></div>
     <Status message={message}/>
     {fight.disposition === "postponed" && <p className="league-status" role="status">Fight postponed. Stakes were refunded.
       {fight.rescheduled_to && <> <a className="text-link" href={`/fights/${fight.rescheduled_to}`}>Visit the rescheduled fight</a>.</>}
@@ -88,8 +88,7 @@ export default async function FightPage({ params, searchParams }: {
         <section className="league-panel">
           <h2>Replay &amp; result</h2>
           {result ? <>
-            <p className="match-result">{result.winner === "draw" ? "Draw" : `${result.winner === "axis" ? models.axis : models.allies} wins`}
-              {" · "}{result.duration_s}s runtime</p>
+            <p className="match-result">{result.duration_s}s runtime</p>
             <p>Army value remaining · {models.axis} {result.axis_remaining}% · {models.allies} {result.allies_remaining}%</p>
             <video controls playsInline preload="metadata" src={`/api/media/${id}?kind=replay`}/>
             <p><a className="text-link" href={`/api/media/${id}?kind=replay`}>Open replay video</a></p>

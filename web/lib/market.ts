@@ -1,9 +1,11 @@
 import { env } from "cloudflare:workers";
 import { publicFights, type Fight } from "./league";
 
+export type MarketWinner = "axis" | "allies" | "draw";
+
 export type Market = Pick<Fight, "id" | "card" | "slot" | "title" | "starts_at" | "axis_model" | "allies_model" | "weight_class" | "disposition"> & {
   plans_at: number | null;
-  winner: "axis" | "allies" | "draw" | null;
+  winner: MarketWinner | null;
   axis_tokens: number;
   volume: number;
 };
@@ -25,11 +27,6 @@ export function marketStatus(market: Market, at: number) {
   return market.plans_at !== null && market.plans_at <= at ? "Open" : "Upcoming";
 }
 
-export function marketOutcome(market: Market) {
-  if (market.winner === null) return null;
-  if (market.winner === "draw") return "Draw";
-  return `${market.winner === "axis" ? market.axis_model : market.allies_model} wins`;
-}
 
 export async function listMarkets(db: D1Database, at: number, card?: number) {
   // Bound the home feed before looking up the pool for each listed fight.

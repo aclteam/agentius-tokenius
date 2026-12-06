@@ -1,6 +1,7 @@
 import { Faceoff } from "@/app/components/faceoff";
 import { LeagueShell } from "@/app/components/league-shell";
 import { database, formatDate, now, publicFights } from "@/lib/league";
+import type { MarketWinner } from "@/lib/market";
 import { listModelRecords } from "@/lib/records";
 
 export const dynamic = "force-dynamic";
@@ -8,14 +9,16 @@ export const dynamic = "force-dynamic";
 type Event = {
   number: number; starts_at: number; title: string | null;
   axis_model: string | null; allies_model: string | null; weight_class: string | null;
+  winner: MarketWinner | null;
 };
 
 export default async function Events() {
   const db = database();
   const at = now();
   const [cards, records] = await Promise.all([
-    db.prepare(`SELECT c.number,c.starts_at,h.title,h.axis_model,h.allies_model,h.weight_class
+    db.prepare(`SELECT c.number,c.starts_at,h.title,h.axis_model,h.allies_model,h.weight_class,r.winner
       FROM cards c LEFT JOIN (${publicFights}) h ON h.card = c.number AND h.slot = 0
+      LEFT JOIN staged_results r ON r.fight = h.id AND h.disposition = 'result' AND h.starts_at <= ?1
       WHERE c.published = 1 ORDER BY CASE WHEN c.starts_at > ?1 THEN 0 ELSE 1 END,
         CASE WHEN c.starts_at > ?1 THEN c.starts_at END, c.starts_at DESC`).bind(at).all<Event>(),
     listModelRecords(db, at),
@@ -36,7 +39,7 @@ export default async function Events() {
         </div>
         {card.axis_model && card.allies_model && card.weight_class && <Faceoff matchup={{
           axis_model: card.axis_model, allies_model: card.allies_model, weight_class: card.weight_class,
-        }} records={records}/>}
+        }} records={records} winner={card.winner}/>}
         <a className="button button-secondary event-link" href={`/cards/${card.number}`}>View ATL {card.number} <span aria-hidden="true">↗</span></a>
       </article>)}</div>
     </section>) : <p>No fight cards have been announced.</p>}
