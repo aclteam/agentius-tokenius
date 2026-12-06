@@ -115,7 +115,7 @@ Assign one person to each track on day one. Keep these owners through the first 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| L1 | Capabilities doc generator: unit stats from YAML + map zones → text for the prompt | M8, A2 | Shamil | todo | |
+| L1 | Capabilities doc generator: unit stats from YAML + map zones → text for the prompt | M8, A2 | Shamil | review | The generator reads resolved OpenRA actor and weapon rules and map markers. CLI and L3 prompt integration tests passed with representative fixtures. Verification against the M8 and A2 assets on `p1-mod` is pending. |
 | L2 | Scenario file format: armies, map, time limit, historical context | – | Shamil | done | Version 1 JSON loader and example fixture with placeholder engine asset IDs ([`8bafcac`](https://github.com/akezhanmussa/agentius-tokenius/commit/8bafcac)). Seven automated loader tests passed (`d70b804`). |
 | L3 | Prompt builder: rules + capabilities + full info (map, both armies, enemy positions) | L1, L2, P2 for acceptance | Shamil | in progress | The prompt builder uses supplied rules and capabilities and includes both armies and their starting zones. Tests use the L2 fixture for both sides (`d70b804`). F1 integration is deferred pending the engine decision. |
 | L4 | LLM client with model registry and weight classes (frontier / lightweight) | – | Shamil | done | One-shot OpenRouter client and explicit model registry for both weight classes. Mocked client tests passed. [Commit `53be755`](https://github.com/akezhanmussa/agentius-tokenius/commit/53be755) |
