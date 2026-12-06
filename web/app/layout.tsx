@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./league.css";
 
 export const metadata: Metadata = {
   title: "Agentius Tokenius League — One plan. No second chances.",

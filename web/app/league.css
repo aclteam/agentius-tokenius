@@ -1,0 +1,37 @@
+.league-header { height: auto; min-height: 96px; padding-block: 16px; flex-wrap: wrap; }
+.league-header nav { gap: 12px 24px; flex-wrap: wrap; }
+.league { max-width: 1040px; padding-block: 44px 80px; }
+.league > h1 { font-size: clamp(2.7rem, 7vw, 5.25rem); overflow-wrap: anywhere; }
+.league > .eyebrow { color: var(--accent); }
+.league h2 { font-size: clamp(1.6rem, 4vw, 2.5rem); margin-bottom: 13px; }
+.league h3 { font-size: 1.125rem; font-weight: 650; overflow-wrap: anywhere; }
+.league-panel { min-width: 0; border: 1px solid var(--line); background: var(--panel); padding: clamp(16px, 3vw, 30px); margin-block: 16px; }
+.league-panel > :last-child { margin-bottom: 0; }
+.league-panel p, .league-list span { color: var(--muted); }
+.league-panel ul:not(.league-list) { list-style: disc; padding-left: 20px; }
+.league-list { padding: 0; list-style: none; }
+.league-list > li { padding: 16px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.league-list > li > a { display: grid; gap: 3px; }
+.league-list > li > a:hover strong { color: var(--accent); }
+.league-list strong { font-size: 1.2rem; }
+.league-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.league-form { display: grid; gap: 14px; margin-block: 12px; }
+.league-form label:not(.league-checkbox) { display: grid; gap: 4px; }
+.league-form input:not([type=checkbox]), .league-form select, .league-form textarea {
+  width: 100%; background: var(--background); border: 1px solid var(--muted); padding: 8px 10px;
+}
+.league-form input:focus-visible, .league-form select:focus-visible, .league-form textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.league-form .button { justify-self: start; }
+.league-status { border-inline-start: 2px solid var(--accent); padding: 8px 12px; }
+.league summary { cursor: pointer; }
+.league pre { padding: 12px; max-height: 24rem; overflow: auto; background: var(--background); font-size: .875rem; }
+.league .fight-map, .league video { display: block; max-width: 100%; height: auto; margin-block: 10px; }
+.league-table { overflow-x: auto; }
+.league-table table { width: 100%; text-align: left; }
+.league-table th, .league-table td { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+@media (max-width: 550px) {
+  .league-header { gap: 14px; }
+  .league-header nav { width: 100%; font-size: .9rem; gap: 8px 15px; }
+}

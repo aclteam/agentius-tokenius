@@ -141,31 +141,31 @@ Assign one person to each track on day one. Keep these owners through the first 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
 | W1 | Pick the web stack + hosting; scaffold the repo | – | Batyr | done | [c8439c0](https://github.com/akezhanmussa/agentius-tokenius/commit/c8439c0): React/TypeScript + Vinext scaffold in `web/`; Worker/Sites hosting target; type/build/health checks pass. [Stack decision](web-stack.md). Deployment pending. |
-| W2 | Database schema: users, fights, cards, bets, token balances | W1 | Batyr | todo | |
-| W3 | Auth (sign up / log in) | W1 | Batyr | todo | |
-| W4 | Fight card page: ATL number, headline + prelims, models, weight class | W1, F1 to start; W2 for acceptance | Batyr | todo | |
-| W5 | Fight page: scenario, both armies, map preview | W4 | Batyr | todo | |
-| W6 | Show both LLM plans on the fight page the day before the fight | W5, F1 to start; L6 for acceptance | Batyr | todo | |
-| W7 | Weekly Agentius Token allowance + weekly reset job | W2 | Batyr | todo | |
-| W8 | Betting: place a bet on the winner, closes at fight time | W5, W7 | Batyr | todo | |
-| W9 | Parimutuel payout after the result, with refunds for postponed fights | W8, F1 to start; L10 for acceptance | Batyr | todo | |
-| W10 | Weekly prediction leaderboard | W9 | Batyr | todo | |
-| W11 | Premiere: replay video unlocks at the scheduled fight time | W5, F1 to start; V5 for acceptance | Batyr | todo | |
-| W12 | Results + benchmark table: model win/loss record by weight class | W1, F1 to start; L10 for acceptance | Batyr | todo | |
-| W13 | Admin page: create cards, sign off scenarios, postpone a fight | W4, L9 | Batyr | todo | |
+| W2 | Database schema: users, fights, cards, bets, token balances | W1 | Batyr | done | D1 migration for users/sessions, cards/fights, bets and an auditable weekly ledger. Local migration and Worker checks pass. |
+| W3 | Auth (sign up / log in) | W1 | Batyr | done | Handle/passphrase signup, login and logout with hashed sessions and role checks. Local Worker checks pass. |
+| W4 | Fight card page: ATL number, headline + prelims, models, weight class | W1, F1 to start; W2 for acceptance | Batyr | review | D1-backed headline/prelim cards tested. Confirm the team’s shared F1 handoff. |
+| W5 | Fight page: scenario, both armies, map preview | W4 | Batyr | review | Scenario v1 armies and private-bucket map previews are implemented. Verify a real approved map and roster on the card. |
+| W6 | Show both LLM plans on the fight page the day before the fight | W5, F1 to start; L6 for acceptance | Batyr | review | Both plans publish behind the 24-hour gate. Real L6 outputs pending. |
+| W7 | Weekly Agentius Token allowance + weekly reset job | W2 | Batyr | done | 100-token Monday UTC allowance with one grant per account and a weekly ledger, checked locally. |
+| W8 | Betting: place a bet on the winner, closes at fight time | W5, W7 | Batyr | review | Server-enforced betting window, one bet per user per fight, and transactional debits. Competing bets checked locally. |
+| W9 | Parimutuel payout after the result, with refunds for postponed fights | W8, F1 to start; L10 for acceptance | Batyr | review | Parimutuel payouts and refunds are transactional and idempotent. Draws, empty winning pools and refunds crossing Monday verified locally. Real L10 result acceptance pending. |
+| W10 | Weekly prediction leaderboard | W9 | Batyr | review | Weekly net prediction leaderboard verified with test settlement. Real settlement acceptance pending. |
+| W11 | Premiere: replay video unlocks at the scheduled fight time | W5, F1 to start; V5 for acceptance | Batyr | review | Private R2 replay with release gate and byte-range serving. V5 replay acceptance pending. |
+| W12 | Results + benchmark table: model win/loss record by weight class | W1, F1 to start; L10 for acceptance | Batyr | review | Results and model records include draws and group by weight class. Real L10 result acceptance pending. |
+| W13 | Admin page: create cards, sign off scenarios, postpone a fight | W4, L9 | Batyr | review | Admin creates and publishes cards, signs off a map/roster and postpones fights. Team L9 handoff pending. |
 | W14 | Landing page explaining the league | W1 | Batyr | done | [c8439c0](https://github.com/akezhanmussa/agentius-tokenius/commit/c8439c0): responsive landing page, illustrative order selector, format and rules. Verified desktop/400px mobile, order switching, anchor navigation, and keyboard rule activation. No invented F1 matches or live betting. |
 
 ## Phase 6 — Ops & first fight card
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| O1 | Weekly scheduler: day-before plan generation, validation, and publication → private official run and replay staging → close betting and release replay and result at fight time | L10, W11 | Batyr | todo | |
-| O2 | Postpone flow: broken plan at fight time → move to next card, refund bets | O1, W9 | Batyr | todo | |
-| O3 | Monitoring and alerts for failed runs | O1 | Batyr | todo | |
-| O4 | Pick models for the first card (cheap models, matched weight classes) | L4 | Batyr | todo | |
-| O5 | Write the first 3–4 historical scenarios (1 headline + prelims) | L2, L8 | Batyr | todo | |
-| O6 | Dry-run one approved internal fight through plan publication, premiere, result, and test settlement | O1, O2, L9, W6, W9, W12 | Batyr | todo | |
-| O7 | Dry-run the full card with internal bets, then launch ATL 101 🎉 | O6, O5 | Batyr | todo | |
+| O1 | Weekly scheduler: day-before plan generation, validation, and publication → private official run and replay staging → close betting and release replay and result at fight time | L10, W11 | Batyr | review | Worker scheduler and authenticated pipeline contract exercise the full clocked flow locally. Connect L6/L10/V5 for official use. |
+| O2 | Postpone flow: broken plan at fight time → move to next card, refund bets | O1, W9 | Batyr | review | Missed premieres and manual postponement refund the original bets and reserve a slot on the next draft card. Verify with upstream outputs. |
+| O3 | Monitoring and alerts for failed runs | O1 | Batyr | review | Admin incidents, structured logs and optional webhook delivery are implemented. Set the team receiver and verify delivery in staging. |
+| O4 | Pick models for the first card (cheap models, matched weight classes) | L4 | Batyr | done | Four low-cost lightweight model IDs selected and loaded by the existing registry. [ATL 101 proposal](../web/ops/atl-101/README.md). |
+| O5 | Write the first 3–4 historical scenarios (1 headline + prelims) | L2, L8 | Batyr | review | Three L2-format historical drafts are ready. Resolve engine assets and obtain evaluator-balanced rosters via L8. [ATL 101 proposal](../web/ops/atl-101/README.md). |
+| O6 | Dry-run one approved internal fight through plan publication, premiere, result, and test settlement | O1, O2, L9, W6, W9, W12 | Batyr | blocked | Isolated Worker dry run passed with fixture artifacts. Official one-fight acceptance requires the upstream jobs, an approved scenario and a published replay. |
+| O7 | Dry-run the full card with internal bets, then launch ATL 101 🎉 | O6, O5 | Batyr | blocked | Isolated three-fight card exercised. Full official rehearsal and public launch wait on O6 and approved ATL 101 rosters. |
 
 ---
 

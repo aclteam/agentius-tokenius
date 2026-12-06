@@ -1,59 +1,40 @@
 # ATL website
 
-Phase 5, owned by **Batyr**. This first slice completes **W1** (stack, hosting target, and scaffold) and **W14** (landing page). See [the work split](../docs/atl-work-split.md) for the remaining tasks and [the stack decision](../docs/web-stack.md) for rationale.
+The Agentius Tokenius League site serves fight cards, scenarios, timed plans and replays, account balances, play-token betting, weekly predictions, and model records. Batyr owns the website and card operations. See [the work split](../docs/atl-work-split.md) for integration status.
 
 ## Run locally
 
-Use **Node.js 24 LTS** (minimum `22.13.0`) and npm. Check `node --version` and `npm --version` first; Windows can have multiple Node installations, and `npm.cmd` may use the Node executable beside it rather than the first one on `PATH`.
+Use Node.js 24 LTS and npm. On Windows, check both versions because `npm.cmd` may use the Node executable beside it.
 
 ```sh
 cd web
 npm ci
-npm run dev
-```
-
-Open the Local URL printed by the server (normally `http://localhost:5173`). To choose a port: `npm run dev -- --port 5174`. The app requires no credentials, database, or engine installation for this slice.
-
-```sh
 npm run typecheck
 npm run build
+npm run db:local
 npm start
 ```
 
-`npm start` previews the built Worker locally; it does not deploy. Stop either preview with Ctrl+C. `GET /api/health` returns `{"status":"ok","service":"atl-web"}`; this checks the web process only, not a database or battle runner.
+Open the local URL Wrangler prints. `npm start` and `npm run db:local` share `.wrangler/state`. The database starts empty. `npm run dev` is also available for UI development and uses its own Vite local state. `GET /api/health` is a web process check.
 
-## What is implemented
+Run `npm run check:league` after the build to verify the production Worker against an isolated, in-memory D1 and R2. The test brings up a local three-fight card, controls its clocks, and checks account sessions, authorization, plan gating, bet gates, payouts, refunds, replay gating, and benchmark/leaderboard publication. The test assets and outputs are synthetic. See [operations](ops/README.md) for the official acceptance flow.
 
-- Responsive landing page explaining the one-call format, weekly cards, public plans, play tokens, and benchmark limitations.
-- An interactive tactical illustration demonstrating opening orders and a conditional fallback. It is explicitly illustrative, not an F1 fixture or engine replay.
-- Keyboard-accessible navigation, order buttons, expandable rules, a skip link, and reduced-motion support.
-- Server-rendered app routes, a health endpoint, and a Cloudflare Worker production build.
+## Hosting
 
-There are no accounts, token balances, bets, model results, or official fight cards yet. The page does not invent scheduled matchups or premiere dates. W2/W3 are the next independent website tasks; fixture-dependent pages start after F1 is agreed with its owners.
+The Worker uses a D1 database named `atl-db` bound as `DB` and a private R2 bucket named `atl-media` bound as `BUCKET`. The UUID emitted by the local build is a placeholder. A hosted environment needs real bindings and the migration in [migrations](migrations). Apply it before moving traffic. Preserve the Sites build integration and use the real registered Site ID if deploying with Sites.
 
-## Project layout
+Create the first operator through the normal signup form, then promote that exact handle in the correct environment's D1 console.
 
-| Path | Purpose |
-|---|---|
-| `app/page.tsx` | Landing page and league copy |
-| `app/components/battle-brief.tsx` | Client-side illustrative order selector and tactical map |
-| `app/globals.css` | Responsive visual system |
-| `app/api/health/route.ts` | Process health check |
-| `worker/index.ts` | Production fetch entrypoint |
-| `vite.config.ts` | Vinext, Sites, and Cloudflare build integration |
-| `.openai/hosting.json` | Optional hosting bindings; no Site is registered yet |
-| `scripts/` | Cross-platform framework/profile helpers from the Sites starter |
+```sql
+UPDATE users SET role = 'admin' WHERE handle = 'actual-operator-handle';
+```
 
-The package lock pins the dependency tree. `next` supplies the API/types used by the app; Vinext runs and builds it with Vite. Keep the `sites()` build plugin and its MIT license. Unused component kits, sample data/storage code, auth helpers, and connector integrations have been removed from the starter.
+Accounts use handle and passphrase authentication, salted scrypt password hashes, and revocable sessions. There is no email recovery in this version. Keep D1 and R2 credentials and `ATL_OPS_TOKEN` in secret storage. The database records incident codes and the Worker enables observability. Optional webhook configuration is documented in [operations](ops/README.md).
 
-## Hosting and future integration
+## Play tokens
 
-The initial hosting target is a **Cloudflare Worker via Sites**. No Site, database, paid resource, or public deployment has been created. A future deployment must register the Site and persist its returned ID in `.openai/hosting.json`; do not invent an ID. Keep the null storage bindings until W2 selects and configures its database.
+The allowance is 100 play tokens per week. Weeks change at Monday 00:00 UTC. Balances are weekly ledger totals, so unused tokens expire by exclusion from the new week while their transaction history stays available. The first scheduled tick of each week grants the allowance to existing accounts. Signups, account visits and bet placements can grant that week's allowance if the cron has yet to do so. The database enforces at most one grant per user per week.
 
-Production output is `dist/server/index.js` plus generated Wrangler configuration and client assets. `dist/`, `.vinext/`, `.wrangler/`, `.sites-runtime/`, `node_modules/`, and local environment files are ignored. Do not commit builds, credentials, or local runtime state.
+A user can place one whole-token bet per fight after both plans are public, with a minimum stake of one token. The server and database enforce the fight deadline. Bets and debits commit together. A settled winning pool divides the total stakes proportionally, including the returned stake in the payout. Integer remainders go to the largest fractional shares, with placement time and bet ID breaking ties. Draws, empty winning pools and postponements refund every stake. Credits go into the week they are issued. The leaderboard ranks net settled prediction returns for the current week and excludes refunded bets. Each fight can settle once.
 
-Before W8/W9, agree on draw handling, empty winning pools, refunds across resets, and atomic/idempotent ledger operations. Authentication and public-site access need their own W3 implementation; the starter's development sign-in middleware is disabled and is not an auth solution for this app.
-
-## Verification for this slice
-
-Checked on Windows with Node `24.22.3`: TypeScript check, production Worker build, HTTP 200 for `/` and `/api/health`, and Chrome desktop/400px responsive preview. The example switches between opening/fallback orders, anchor navigation reaches the rules, and the token explanation opens by click and closes with keyboard Space. Production hosting and engine/pipeline integration have not been exercised.
+Source directories include `app/` for pages and handlers, `lib/` for the ledger/operations logic, and `worker/` for HTTP and scheduled entry points.

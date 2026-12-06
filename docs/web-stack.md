@@ -25,11 +25,11 @@ W1 adds the isolated scaffold, process health endpoint, pinned dependencies, set
 
 The illustrative map is original inline SVG and all styling is local. There are no external image/font dependencies, C&C assets, or generated results. Exact match fixtures belong to F1 and are not defined here.
 
-## Next tasks
+## Original follow-up tasks
 
 1. **W2:** choose and implement the database schema for users, cards, fights, bets, and an auditable token ledger. Cloudflare D1 is an available option, not a configured dependency. Resolve transaction/settlement requirements before committing to the storage design.
 2. **W3:** implement a real sign-up/log-in flow and server-side authorization. An anonymous landing page and local preview middleware do not complete this task.
 3. **W4/W5/W6:** consume the team-approved F1 fixture for the fight card, scenario, and published plans, then use the real pipeline for acceptance.
 4. **W7–W13:** build the allowance, betting, settlement, leaderboard, premiere, results, and admin flows against agreed lifecycle rules and real upstream artifacts.
 
-W14 can ship as a standalone landing page. Public betting remains gated on the result/ledger policies and internal-fight acceptance cases described in the plan and review.
+The current Worker uses D1 for accounts, scheduled fights and the settlement ledger, and private R2 for map and MP4 delivery. See the [website setup](../web/README.md) and [operations contract](../web/ops/README.md) for bindings, internal verification and release gates.
