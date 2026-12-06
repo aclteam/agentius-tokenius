@@ -16,3 +16,4 @@ Map `crossroads`, seed 5, host engine. One fight with unequal armies and fixed s
 | `scenario.json` | unit ids and named points |
 | `result.json`, `strengths.json`, `events.json` | outcome and battle data |
 | `replay.orarep`, `map.oramap` | the simulation; both are needed to play it back |
+| `fight.mp4` | video of this fight |
