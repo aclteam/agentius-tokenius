@@ -21,7 +21,7 @@ Run `npm run check:league` after the build to verify the production Worker again
 
 ## Local demo
 
-Run `npm run demo` from `web/` and open `http://127.0.0.1:8790/demo`. Choose **Sign in as Viewer** to try a prediction or **Sign in as Admin** to review the draft card. The preview includes upcoming fights, a completed sample fight with a playable animation, model records, and a weekly leaderboard.
+Run `npm run demo` from `web/` and open `http://127.0.0.1:8790/demo`. Choose **Sign in as Viewer** to try a prediction or **Sign in as Admin** to review the draft card. The preview includes upcoming fights, two completed sample fights with visible winners and a playable sample replay, model records, and a weekly leaderboard.
 
 The demo seeds simulated bets so the market charts, volumes, and standings respond to local play-token predictions. A fight’s percentages are cumulative shares of staked tokens, grouped into five-minute intervals. The demo serves the built app with separate in-memory storage and a loopback-only entry page. It uses the regular sign-in flow with precreated demo accounts. Restarting resets all demo activity.
 

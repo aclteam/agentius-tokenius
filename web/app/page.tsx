@@ -3,7 +3,7 @@ import { LeagueShell } from "@/app/components/league-shell";
 import { MarketBadge, MarketCard } from "@/app/components/market-card";
 import { PredictionChart } from "@/app/components/prediction-chart";
 import { formatDate, now } from "@/lib/league";
-import { formatVolume, isDemo, listMarkets, marketHistory, marketStatus } from "@/lib/market";
+import { formatVolume, isDemo, listMarkets, marketHistory, marketOutcome, marketStatus } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const history = featured && db ? await marketHistory(db, featured.id, end) : [];
   const shown = markets.filter(market => filter === "all" || marketStatus(market, at).toLowerCase() === filter);
   const total = markets.reduce((sum, market) => sum + market.volume, 0);
+  const recentResult = markets.find(market => market.winner !== null);
 
   return <LeagueShell title="Fight markets" active="markets" header={false}>
     <div className="market-intro">
@@ -43,6 +44,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
         </> : <div className="feature-empty"><div className="empty-chart-icon" aria-hidden="true">↗</div><p>Prediction history appears when betting begins.</p></div>}
       </div>
     </section>
+    {recentResult && <section className="recent-result" aria-labelledby="recent-result-title">
+      <div><h2 id="recent-result-title">Recent result</h2><p>{recentResult.title}</p></div>
+      <strong>{marketOutcome(recentResult)}</strong>
+      <a className="button button-secondary" href={`/fights/${recentResult.id}`}>View result <span aria-hidden="true">↗</span></a>
+    </section>}
     <section id="markets" className="market-section" aria-labelledby="market-list-title">
       <div className="market-section-heading"><div><h2 id="market-list-title">Explore markets</h2>
         <p>{markets.length ? `${markets.length} listed · ${formatVolume(total)} tokens staked` : "Browse upcoming and completed matchups."}</p></div>

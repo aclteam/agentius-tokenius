@@ -49,6 +49,12 @@
 .feature-chart-label span { color: var(--muted); font-size: .72rem; font-weight: 600; }
 .feature-empty { min-height: 200px; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); text-align: center; }
 
+.recent-result { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 15px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--positive); border-radius: 12px; padding: 12px 16px; }
+.recent-result h2 { color: var(--muted); font: 700 .7rem/1.4 var(--font); letter-spacing: .08em; text-transform: uppercase; }
+.recent-result p { font: 700 1.2rem/1.35 var(--display); }
+.recent-result > strong { color: var(--positive); background: var(--positive-soft); padding: 4px 9px; border-radius: .5rem; font-size: .82rem; }
+.recent-result .button { margin-left: auto; }
 .market-section { margin-top: 34px; }
 .market-section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 15px; flex-wrap: wrap; }
 .market-section-heading h2 { font-family: var(--display); letter-spacing: -.035em; }
@@ -67,6 +73,8 @@
 .market-badge.open { background: var(--positive-soft); color: var(--positive); }
 .market-badge.resolved { background: var(--axis-soft); color: var(--axis); }
 .market-badge.postponed { background: var(--allies-soft); color: var(--allies); }
+.market-outcome { display: flex; gap: 4px 8px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; padding: 5px 8px;
+  border-radius: .5rem; background: var(--positive-soft); color: var(--positive); margin-bottom: 9px; font-size: .76rem; }
 .market-outcomes { display: grid; gap: 5px; margin-top: auto; }
 .market-outcomes > div:not(.pool-meter), .market-card-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: .79rem; }
 .market-outcomes > div:not(.pool-meter) > span { display: inline-flex; align-items: center; min-width: 0; gap: 6px; overflow-wrap: anywhere; }
@@ -167,6 +175,7 @@
   .feature-copy .button { margin-top: 14px; }
   .feature-chart { padding: 12px 9px 6px; }
   .market-section { margin-top: 25px; }
+  .recent-result .button { margin-left: 0; }
   .fight-layout { grid-template-columns: minmax(0,1fr); grid-template-areas: "chart" "predict" "details"; }
   .prediction-panel { position: static; }
 }

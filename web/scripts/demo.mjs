@@ -68,18 +68,23 @@ try {
   const scenario = await readFile(new URL("../../harness/fixtures/scenario-v1.json", import.meta.url), "utf8");
   const at = Math.floor(Date.now() / 1000);
   const hour = 3600;
-  const finished = crypto.randomUUID();
+  const ridgeRoad = crypto.randomUUID();
+  const forumFinal = crypto.randomUUID();
+  const finished = [
+    { id: ridgeRoad, start: at - hour, winner: "axis", axisRemaining: 65, alliesRemaining: 39, duration: 90 },
+    { id: forumFinal, start: at - hour / 2, winner: "allies", axisRemaining: 32, alliesRemaining: 74, duration: 112 },
+  ];
   const map = "maps/normandy-training-map.png";
-  const replay = `replays/${finished}.mp4`;
+  const demoReplay = await readFile(new URL("replay.mp4", fixture));
   await bucket.put(map, await readFile(new URL("map.png", fixture)));
-  await bucket.put(replay, await readFile(new URL("replay.mp4", fixture)));
 
   for (const [number, start, published] of [[901, at - hour, 1], [902, at + 2 * hour, 1], [903, at + 7 * 24 * hour, 0]]) {
     await query("INSERT INTO cards VALUES (?, ?, ?)", number, start, published).run();
   }
 
   const entries = [
-    [finished, 901, 0, "Demo · Ridge Road", at + hour, "Demo Atlas", "Demo Beacon"],
+    [ridgeRoad, 901, 0, "Demo · Ridge Road", at + hour, "Demo Atlas", "Demo Beacon"],
+    [forumFinal, 901, 1, "Demo · The Forum Final", at + hour, "Demo Atlas", "Demo Echo"],
     [crypto.randomUUID(), 902, 0, "Demo · North Woods", at + 2 * hour, "Demo Atlas", "Demo Beacon"],
     [crypto.randomUUID(), 902, 1, "Demo · Stone Crossing", at + 2 * hour, "Demo Echo", "Demo Atlas"],
     [crypto.randomUUID(), 902, 2, "Demo · Southern Fields", at + 2 * hour, "Demo Beacon", "Demo Echo"],
@@ -106,12 +111,12 @@ try {
     for (const [offset, [fight, card]] of playable.entries()) {
       const placed = at - ((card === 901 ? 2 : 0) * hour + (weights.length - i) * 3900 + offset * 75);
       const week = Math.floor((placed + 259_200) / 604_800);
-      const wins = [0, 3, 4, 7, 8, 9, 11, 13, 15].includes((i + [1, 0, 3, 5][offset]) % weights.length);
+      const wins = [0, 3, 4, 7, 8, 9, 11, 13, 15].includes((i + [1, 3, 0, 3, 5][offset]) % weights.length);
       await db.batch([
         query("INSERT OR IGNORE INTO ledger (entry_key,user_id,week,kind,amount) VALUES (?, ?, ?, 'allowance', 100)",
           `allowance:${handle}:${week}`, handle, week),
         query("INSERT INTO bets VALUES (?, ?, ?, ?, ?, ?)",
-          crypto.randomUUID(), fight, handle, wins ? "axis" : "allies", stake - 2 * offset, placed),
+          crypto.randomUUID(), fight, handle, wins ? "axis" : "allies", Math.max(1, Math.min(stake - 2 * offset, 20)), placed),
       ]);
     }
   }
@@ -124,14 +129,19 @@ try {
         SELECT 'allowance:' || id || ':' || CAST(?1 AS INTEGER), id, ?1, 'allowance', 100 FROM users WHERE handle = ?2`,
         week, handle),
       query(`INSERT INTO bets SELECT ?, ?, id, ?, ?, ? FROM users WHERE handle = ?`,
-        crypto.randomUUID(), finished, side, stake, placed, handle),
+        crypto.randomUUID(), ridgeRoad, side, stake, placed, handle),
     ]);
   }
-  await db.batch([
-    query("UPDATE fights SET starts_at = ? WHERE id = ?", at - hour, finished),
-    query("INSERT INTO staged_results VALUES (?, 'axis', 65, 39, 90, ?, ?)", finished, replay, at - 2 * hour),
-    query("INSERT INTO settlements VALUES (?, 'result', ?)", finished, at),
-  ]);
+  for (const fight of finished) {
+    const replay = `replays/${fight.id}.mp4`;
+    await bucket.put(replay, demoReplay);
+    await db.batch([
+      query("UPDATE fights SET starts_at = ? WHERE id = ?", fight.start, fight.id),
+      query("INSERT INTO staged_results VALUES (?, ?, ?, ?, ?, ?, ?)",
+        fight.id, fight.winner, fight.axisRemaining, fight.alliesRemaining, fight.duration, replay, fight.start - hour),
+      query("INSERT INTO settlements VALUES (?, 'result', ?)", fight.id, at),
+    ]);
+  }
 
   console.log(`ATL demo running at ${origin}/demo`);
 } catch (error) {
