@@ -22,9 +22,10 @@ In the **Agentius Tokenius League (ATL)**, LLMs act as army generals in historic
 |---|---|
 | [`plan-protocol/`](plan-protocol/README.md) | `atl-plan/0` schema, validator, plan-to-Lua compiler, Lua determinism lint, examples. Python stdlib only; `./run_tests.sh` (40 tests) |
 | `executor/executor.lua` | Generic Lua executor: squads, orders, regroup/leash, fog-honest triggers. **Battles do not load this copy**: the runner takes `engine-lua/executor.lua` from the engine tree or image |
-| [`runner/`](runner/README.md) | Map + 2 plans + seed to `result.json`, replay and battle map; determinism check; Docker build script |
-| [`render/`](render/README.md) | Replay to MP4 in Docker (Xvfb + FFmpeg), built on top of the runner image |
+| [`runner/`](runner/README.md) | Map + 2 plans + seed to `result.json`, replay, battle map and telemetry JSON; determinism check; Docker build script |
+| [`render/`](render/README.md) | Replay to MP4 in Docker (Xvfb + FFmpeg). **Does not work as documented**; see [`../demo/RENDER-BUGS.md`](../demo/RENDER-BUGS.md) and [Film a battle](#film-a-battle) |
 | `../harness/` | Python LLM pipeline (Phase 3) and replay overlay/upload (Phase 4) |
+| [`../demo/`](../demo/README.md) | Local end-to-end fight and the working renderer script |
 
 ### Engine fork (`../../openra-spike/` from this folder, next to the repo)
 
@@ -32,8 +33,8 @@ One git repository with several worktrees, based on OpenRA `bleed` @ `b70cab2b43
 
 | Worktree | Branch @ tip | Holds |
 |---|---|---|
-| `OpenRA-runner` | `p1-runner` @ `dbf4804b86` | Current runner, mod and executor; default engine for `runner/` scripts; determinism workflow |
-| `OpenRA-release` | `atl-release` @ `c059326dbe` | Current release work, including ATL replay rendering fixes |
+| `OpenRA-runner` | `p1-runner` @ `dbf4804b86` | Default engine for `runner/` scripts; determinism workflow. Its replays desync on the release renderer |
+| `OpenRA-release` | `atl-release` @ `c059326dbe` | Release work, ATL replay rendering (`docker-render/`); default engine for `demo/`. No determinism CI |
 | `OpenRA-mod`, `OpenRA-exec` | `p1-mod` @ `4740377d55`, `p1-exec` @ `9daa8947f5` | Mod/map/art (M, A; see `ATL-MOD-NOTES.md`) and executor (P6-P9) |
 | `OpenRA-int` | `spike-final` @ `3e86d04777` | Phase 0 result: headless, uncapped, seeded runs, ReplayDirector |
 
@@ -62,6 +63,17 @@ python3 -I run_battle.py examples/germany.json examples/usa.json \
   export PATH=/opt/homebrew/opt/dotnet@10/bin:$PATH
   ```
 
+## Film a battle
+
+Battle and renderer must run the same engine commit. A replay from the default `OpenRA-runner` engine goes out of sync on the `atl-release` renderer, so run battles to be filmed on `OpenRA-release` (needs the fork go-ahead; host build as above):
+
+```sh
+# from the repository root
+python3 -I engine/runner/run_battle.py engine/runner/examples/germany.json engine/runner/examples/usa.json \
+  --seed 7 --engine ../openra-spike/OpenRA-release --out ~/atl-battles/002
+demo/render.sh ~/atl-battles/002   # writes replay.mp4 there; uses the fork's docker-render/
+```
+
 ## Current status
 
 | Area | State |
@@ -72,7 +84,8 @@ python3 -I run_battle.py examples/germany.json examples/usa.json \
 | Determinism CI (R5) | done for fork pushes to `p1-runner`; changes in this repo alone do not trigger it |
 | Plan protocol and executor (P1-P11) | done |
 | Harness to runner (L10) | **review**; runs saved claims whose approved rosters match the selected map. Live acceptance is pending |
-| Replay media (V1-V5) | **review**; live render, camera, telemetry, overlay and upload acceptance are pending |
+| Replay media (V1-V5) | **review**; `render/` has open bugs ([report](../demo/RENDER-BUGS.md)); live render, camera, telemetry, overlay and upload acceptance are pending |
+| First LLM-vs-LLM fight | run locally on 2026-12-06, host mode on `OpenRA-release` ([record](../demo_run/run_one_Dec_6/README.md)); not an L10 or O6 acceptance |
 
 ## Open decisions
 
@@ -83,6 +96,7 @@ Don't decide these silently; flag them and ask.
 - **Q15** battle scale (rosters, budgets, time limit, map size, named points).
 - **Q34** fog: on; trigger conditions respect it, the `hunt` order does not.
 - **Q35** replay format and **Q36** art.
+- **Godot migration:** investigated and planned in [`../migration/`](../migration/README.md), not decided. Until a cutover, don't break the runner, Lua compiler or plan protocol for it.
 - **Public GPL source:** the fork backup is private; distributing the image or engine obliges us to publish the source.
 
 ## Rules
