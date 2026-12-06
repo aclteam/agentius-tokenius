@@ -1,90 +1,106 @@
-# engine/ — Agentius Tokenius League: game engine (Phase 1)
+# engine/: Agentius Tokenius League game engine
 
-This folder is the home for **Phase 1: the OpenRA fork / WW2 mod and the headless battle runner**. It is empty apart from this file. Read this before starting any Phase 1 task.
+Plan protocol, plan executor, headless battle runner and replay renderer (Phases 1 and 2, plus the Phase 4 renderer). The engine itself and the WW2 mod live in a separate OpenRA fork, not in this repo. Status below is as of 2026-12-06; the work split is authoritative.
+
+> **Before touching the engine fork (`openra-spike/`): get the user's go-ahead.** The fork carries upstream OpenRA's own `AGENTS.md`, which bars automated agents from modifying, analyzing or contributing to that repository. A task that mentions the fork is not a go-ahead by itself. This includes building from it (`build_image.sh`, `ci.sh`, host-mode battles). Do not edit that `AGENTS.md`.
 
 ## What we're building
 
-The **Agentius Tokenius League (ATL)**: LLMs act as army generals in historical battles (e.g. Germany vs USA, WW2). Each LLM is called **once**, gets the rules + engine capabilities + full information (map, both armies, enemy start positions), and returns **one JSON battle plan** with squads, orders and if-then triggers. The engine then plays the battle **headless and deterministically** with no further LLM calls; the replay is rendered and shown to viewers, who bet Agentius Tokens on the winner. Battles have a time limit; the side with the lower % of its starting army value left loses.
+In the **Agentius Tokenius League (ATL)**, LLMs act as army generals in historical battles. Each model is called **once**, gets the rules, engine capabilities and full information, and returns **one JSON battle plan** (squads, orders, if-then triggers). The engine plays it **headless and deterministically** with no further LLM calls. Viewers watch the replay and bet Agentius Tokens. At the time limit, the side with the lower % of its starting army value loses.
 
-Source of truth — read the relevant parts, don't duplicate them here:
+## Read first
 
-- [`../docs/atl-plan-draft.md`](../docs/atl-plan-draft.md) — settled decisions (Q1–Q32) and TBDs
-- [`../docs/atl-work-split.md`](../docs/atl-work-split.md) — tasks, dependencies, owners, status. **Phase 1 = M1–M12, A1–A5, R1–R5, owner Akezhan.**
-- [`../docs/atl-plan-review.md`](../docs/atl-plan-review.md) — team review of the plan
-- [`../docs/engine-research/openra-fit.md`](../docs/engine-research/openra-fit.md) — why OpenRA, mod/asset approach, plan-executor options, MVP scope and risks
+- [`../docs/atl-plan-draft.md`](../docs/atl-plan-draft.md): settled decisions and TBDs (its Progress and Q33 entries are out of date)
+- [`../docs/atl-work-split.md`](../docs/atl-work-split.md): tasks, owners, status
+- [`runner/README.md`](runner/README.md) and [`runner/HANDOVER-L10.md`](runner/HANDOVER-L10.md): running battles, and how the harness should call the runner
+- [`../docs/learning/atl-engine-explained.md`](../docs/learning/atl-engine-explained.md): beginner's guide to the engine
+- [`../docs/engine-research/spike-writeup.md`](../docs/engine-research/spike-writeup.md): Phase 0 evidence (GO on OpenRA, accepted 2026-12-06)
 
-## Phase 0 spike: in review — recommendation GO on OpenRA
+## Layout
 
-Write-up: [`../docs/engine-research/spike-writeup.md`](../docs/engine-research/spike-writeup.md). All 3 exit criteria PASS; **GO is a recommendation pending Akezhan's confirmation** (S10 = in review).
-
-| Task | Status | Result | Branch / location (all local, unpushed) |
-|---|---|---|---|
-| S1 | done | bleed `b70cab2` + Mod SDK on .NET 10 | `openra-spike/OpenRA`, `OpenRAModSDK` |
-| S2 | done | bots-only game on a dedicated server, stock engine | `openra-spike/S2/` |
-| S3 | done | Null platform + `Launch.Bots/MaxTicks/ExitOnGameOver` | `headless-null-platform` @ `7ae02fdfc6` |
-| S4 | done | `Launch.Uncapped` ≈120–130× real time, hashes unchanged | `s4-uncapped` @ `ad95daed33` |
-| S5 | done | .NET 10 Docker image, arm64 + amd64, ~106 MB | `s5-docker` @ `6fd30cf7f6` |
-| INT | done | `Launch.Seed` + deterministic game-over exit | `spike-integration` @ `e78ad85be6` |
-| S6 | done | Lua `PLAN` executor, 4 squads (log-verified; human visual check pending) | `openra-spike/S6/` |
-| S7 | done | data-driven 40% retreat trigger (log-verified; human visual check pending) | `openra-spike/S7/` |
-| S8 | done | Seed 12345 ×3: tick 2553, hash 587868520, 0/851 frames differ; host == Docker; 31–39× | `openra-spike/S8/` |
-| S9 | done | replay → 720p MP4 unattended, retreat on screen at 00:50 (human viewing pending) | `spike-final` @ `3e86d04777` |
-| S10 | in review | write-up + GO recommendation | `docs/engine-research/spike-writeup.md` |
-
-**Start Phase 1 from branch `spike-final` @ `3e86d0477791eb1265b135ac4ac1e7c827c60881`** (S3 headless + S4 uncapped + S5 Docker + `Launch.Seed` + deterministic game-over exit + S9 replay director/MP4). ⚠️ It currently exists only in Akezhan's local worktree `openra-spike/OpenRA-int`; it must be pushed to a team-visible OpenRA fork before others can use it — check the work split / ask Akezhan for the URL.
-
-Engine launch args added by the spike:
-
-| Arg | Purpose |
+| Path | What |
 |---|---|
-| `Game.Platform=Null` | Fully headless (no SDL/GL/audio/fonts) |
-| `Launch.Map=<name>` | Start a map directly (stock) |
-| `Launch.Bots=Multi0:normal,...` | Bots in slots, host spectates |
-| `Launch.Seed=N` | Fixes lobby `RandomSeed` and `World.LocalRandom` → reproducible games |
-| `Launch.Uncapped=True` | Headless logic ticks as fast as the CPU allows (~120×) |
-| `Launch.MaxTicks=N`, `Launch.ExitOnGameOver=True` | Exit at a tick cap or on the exact deciding tick; replay finalized |
-| `Launch.Replay=<file>` + `Launch.ReplaySpeed/ReplayCamera/ReplayZoom/ReplayExitDelay` | Unattended replay playback with auto-camera (for MP4) |
+| [`plan-protocol/`](plan-protocol/README.md) | `atl-plan/0` schema, validator, plan-to-Lua compiler, Lua determinism lint, examples. Python stdlib only; `./run_tests.sh` (40 tests) |
+| `executor/executor.lua` | Generic Lua executor: squads, orders, regroup/leash, fog-honest triggers. **Battles do not load this copy**: the runner takes `engine-lua/executor.lua` from the engine tree or image |
+| [`runner/`](runner/README.md) | Map + 2 plans + seed to `result.json`, replay and battle map; determinism check; Docker build script |
+| [`render/`](render/README.md) | Replay to MP4 in Docker (Xvfb + FFmpeg), built on top of the runner image |
+| `../harness/` | Python LLM pipeline (Phase 3) and replay overlay/upload (Phase 4) |
 
-Docker: `docker/` = headless battle runner (env `Map`, `Bots`, `Seed`, `Uncapped`, `MaxTicks`, `ExitOnGameOver`); `docker-render/` = replay → MP4 (env `SPEED`, `CAMERA`, `RES`, ...). Run battles with `--network none`.
+### Engine fork (`../../openra-spike/` from this folder, next to the repo)
 
-Reference implementations to build on (in `openra-spike/`): `S7/src/s7-retreat.lua` (Lua plan executor with data-driven triggers — the seed of P6–P8), `S8/run-docker.sh` (map mount + seeded run), `S8/tools/replay_diff.py` (frame-by-frame replay diff — the seed of R5).
+One git repository with several worktrees, based on OpenRA `bleed` @ `b70cab2b43` (pinned; don't float). Remotes: `origin` is upstream OpenRA (never push ATL work there); `atl` is the private backup `akezhanmussa/openra-atl`, which is **still empty (push pending)**. All ATL engine work therefore exists only on Akezhan's laptop.
 
-## Environment (from S1)
+| Worktree | Branch @ tip | Holds |
+|---|---|---|
+| `OpenRA-runner` | `p1-runner` @ `28429a2818` | Current runner, mod and executor; default engine for `runner/` scripts; unrun determinism workflow |
+| `OpenRA-release` | `atl-release` @ `c059326dbe` | Current release work, including ATL replay rendering fixes |
+| `OpenRA-mod`, `OpenRA-exec` | `p1-mod` @ `4740377d55`, `p1-exec` @ `9daa8947f5` | Mod/map/art (M, A; see `ATL-MOD-NOTES.md`) and executor (P6-P9) |
+| `OpenRA-int` | `spike-final` @ `3e86d04777` | Phase 0 result: headless, uncapped, seeded runs, ReplayDirector |
 
-- Engine: OpenRA `bleed` @ `b70cab2b43d831039b21528ac88f46180ae02b88`. Pin one engine commit; don't float on `bleed`.
-- **.NET 10** (bleed targets `net10.0`). On macOS: `brew install dotnet@10` (keg-only), then in every shell:
+Other spike and `p2-*` (art, camera, effects, demo) worktrees sit alongside.
+
+## Run a battle
+
+Needs the fork go-ahead above, unless an `atl-runner` image already exists. Docker on macOS means colima.
+
+```sh
+cd engine/runner
+colima start
+./build_image.sh        # image atl-runner, built from ../../../openra-spike/OpenRA-runner
+python3 -I run_battle.py examples/germany.json examples/usa.json \
+  --seed 12345 --image atl-runner --out ~/atl-battles/001
+```
+
+- `--out` must be new or empty, and under `$HOME` with colima.
+- Output: `result.json`, `replay.orarep`, `map.oramap`, `inputs/`, `engine.log`. Exit 0 ok, 1 battle failed, 2 bad plan or usage.
+- `--print-scenario --image atl-runner` prints the unit ids and named points plans must use. Only the `crossroads` map works. Its 50 s time limit is a placeholder, so pass `--time-limit`.
+- Use `runner/examples/` plans. The `plan-protocol/examples` plans use placeholder ids.
+- Determinism check: `./ci.sh` (build + host + Docker; `ATL_NO_DOCKER=1` for host only). It is run by hand.
+- Host builds need .NET 10:
   ```sh
   export DOTNET_ROOT=/opt/homebrew/opt/dotnet@10/libexec
   export PATH=/opt/homebrew/opt/dotnet@10/bin:$PATH
   ```
-- Native libs (SDL2, Lua 5.1, FreeType, OpenAL) come from NuGet — no system installs on macOS.
-- Mod SDK: set `ENGINE_VERSION` in `mod.config` to the pinned engine commit, then run `./utility.sh --update-mod release-20250330 --apply --yes` and `./utility.sh --check-yaml` (must be 0 errors). Repeat the update step on every engine bump.
-- RA freeware content: installed via the in-game Quick Install into `~/Library/Application Support/OpenRA/Content/ra/`.
 
-## Engine facts learned so far
+## Current status
 
-- **Dedicated server only relays orders**; bots run inside a connected client (`BotControllerClientIndex`). Bots-only games need one client as bot controller (can be a spectator). Server needs `Server.EnableSingleplayer=True`.
-- **Headless** = S3's Null platform (`Game.Platform=Null`). SDL `offscreen`/`dummy` drivers do not work on macOS.
-- Headless runs: use absolute `Engine.EngineDir`, a **separate `Engine.SupportDir`** (settings.yaml persists `Game.Platform=Null`), and make sure RA content exists there (missing content = silent hang). Always exit via `Launch.MaxTicks`/`ExitOnGameOver`, never kill — killed runs leave replays without metadata.
-- Unknown faction picks ("Random") are unseeded — fix factions explicitly in scenarios.
-- **Seed:** `LobbyInfo.GlobalSettings.RandomSeed`, chosen by the server (`Server.cs`); not settable via lobby commands. Determinism (S8) needs a `Launch.Seed`-style arg — prefer an **in-process battle runner** (local server) that sets the seed and exits on GameOver (R1).
-- Timing: `NetFrameInterval = 3` ticks/net frame; RA `fastest` ≈ 2× normal speed. Uncapping is S4.
-- Server-side replays (`Server.RecordReplays=True`) are finalized cleanly; client replays need a clean exit.
-- No formations in OpenRA — squads need regroup/leash logic (P7).
+| Area | State |
+|---|---|
+| Phase 0 spike (S1-S10) | done; GO accepted |
+| Mod and rules, map and art (M1-M12, A1-A5) | done; placeholder art |
+| Runner (R1-R4) | done; image is local only (no registry), native amd64 untested |
+| Determinism CI (R5) | **review**: `ci.sh` passes by hand; the GitHub workflow has never run |
+| Plan protocol and executor (P1-P11) | done |
+| Harness to runner (L10) | **todo**; needs the roster decision below first |
+| Replay media (V1-V5) | V1, V2, V4 in progress; V3 (event log) todo; V5 review. No live render accepted yet |
 
-## Phase 1 scope (from the plan; details in the work split)
+**Next for the fork:** push to `openra-atl`, then enable the R5 workflow (steps in `runner/README.md`; keep Actions disabled for the first push, disable upstream's `ci.yml`, add the `AT_DEPLOY_KEY` secret). The runner README's "the engine fork has no remote" predates the `atl` remote.
 
-- **1A Mod & rules (M1–M12):** mod from Mod SDK; strip economy/production/base building; armies spawned in deploy zones from a scenario (points-budget roster); Germany + USA, ~6 unit types each (rifle squad, MG team, AT team, medium tank, heavy tank/TD, howitzer); weapons/armour/`Versus`; suppression/morale via conditions (crib from WW3MOD); per-unit point value; time-limit win condition on % army value; in-battle fog of war.
-- **1B Map & art (A1–A5):** minimal placeholder tileset, one ~64–96-cell map with deploy zones, placeholder sprites, sprite spec doc.
-- **1C Headless runner (R1–R5):** battle entry point (map + 2 plans + seed, no lobby), result JSON on game over, replay + map artifacts, .NET 10 Docker image with digest per battle, determinism CI.
+## Open decisions
 
-Still **TBD** in the plan — don't silently decide them; flag and ask: Q14 stack, Q15 battle scale, Q34 in-battle fog, Q35 replay format, Q36 art.
+Don't decide these silently; flag them and ask.
 
-## Rules for sessions working here
+- **Roster ownership (before L10):** the runner takes armies from the map's `scenario.yaml`. Either the harness copies the map's rosters, or the runner learns to accept approved armies (needed for L8 to have any effect). Other harness/runner mismatches (side names, unit ids, zones, time limit) are listed in `HANDOVER-L10.md`.
+- **Q14** stack: the code follows the suggested OpenRA + Lua + Python + Docker stack, but the plan still lists it as TBD.
+- **Q15** battle scale (rosters, budgets, time limit, map size, named points).
+- **Q34** fog: on; trigger conditions respect it, the `hunt` order does not.
+- **Q35** replay format and **Q36** art.
+- **Public GPL source:** the fork backup is private; distributing the image or engine obliges us to publish the source.
 
-- Read the task row in `../docs/atl-work-split.md`; set **Owner/Status** when starting and finishing, and link the PR/commit in **Notes**.
-- Keep the **plan protocol engine-agnostic** (Phase 2 owns it) — nothing in the mod should assume a specific LLM.
-- **Determinism first:** no unsynced randomness, no iteration over unordered collections in sim/Lua code, seeded RNG only.
-- **Licensing:** engine/executor/runner code derived from OpenRA is GPL-3.0. Keep our art, balance data, plans and league backend separable. Decide where the mod repo lives (this folder vs a separate public GPL repo) at M1 and record it here.
+## Rules
+
+- Read the task row in the work split; set **Owner/Status** when starting and finishing, and link the PR/commit in **Notes**.
+- Keep the **plan protocol engine-agnostic**; nothing in the mod or protocol should assume a specific LLM. No auto-repair of invalid plans.
+- **Determinism first:** no unsynced randomness, no iteration over unordered collections in sim/Lua code, seeded RNG only. Lint Lua (`plan-protocol/lua_lint.py`) and run the determinism check after engine, mod, executor, compiler or runner changes.
+- The mod's `AtlBattle` trait is the only judge of a battle.
+- **Licensing:** code derived from OpenRA is GPL-3.0. Keep our art, balance data, plans and league backend separable.
 - Don't commit OpenRA engine sources, build output or RA content into this repo.
-- Coordinate via the docs; the team is Akezhan (Phases 1–2), Shamil (3–4), Batyr (5–6).
+- Coordinate via the docs: Akezhan (Phases 1-2), Shamil (3-4), Batyr (5-6).
+
+## Engine gotchas
+
+- Headless means `Game.Platform=Null`; SDL `offscreen`/`dummy` drivers don't work on macOS.
+- Use an absolute `Engine.EngineDir` and a separate `Engine.SupportDir` (the Null platform setting persists). Missing game content there hangs silently.
+- Exit via `Launch.MaxTicks`/`Launch.ExitOnGameOver`; a killed run leaves a replay without metadata.
+- Reproducibility needs `Launch.Seed`; stock OpenRA is not seedable. Fix factions explicitly ("Random" is unseeded).
+- OpenRA has no formations; the executor's regroup/leash logic stands in.
