@@ -10,10 +10,13 @@ LLMs act as army generals in historical battles. Each side's model is called onc
 | `engine/` | Plan protocol, Lua plan executor, battle runner, replay renderer. The OpenRA fork itself lives outside this repo ([`engine/AGENTS.md`](engine/AGENTS.md)) |
 | `harness/` | Python LLM pipeline and replay overlay/upload ([`harness/AGENTS.md`](harness/AGENTS.md)) |
 | `web/` | Website and card operations: React/TypeScript on a Cloudflare Worker ([`web/AGENTS.md`](web/AGENTS.md)) |
+| `demo/` | Local end-to-end fight and replay-to-MP4 script ([`demo/README.md`](demo/README.md), [renderer bugs](demo/RENDER-BUGS.md)) |
+| `demo_run/` | Committed record of the [first fight with LLM-written plans](demo_run/run_one_Dec_6/README.md) |
+| `migration/` | Godot migration investigation and proposed work plan. Not decided; OpenRA remains the engine ([`migration/README.md`](migration/README.md)) |
 | `skills/`, `.claude-plugin/` | Claude Code plugin shipping the `bo-katan` skill; not part of the league |
 | `test/` | Not the project's tests. A local-only folder, excluded from Git through `.git/info/exclude`; do not commit it |
 
-Read the folder's `AGENTS.md` before working in it.
+Read the folder's `AGENTS.md` before working in it. `demo/` scripts use the OpenRA fork, so the go-ahead rule in [`engine/AGENTS.md`](engine/AGENTS.md) applies to them.
 
 ## Owners
 
@@ -41,8 +44,8 @@ Run from the repository root.
 
 - A bare `python3 -m unittest` at the root finds no harness tests. Use the command above.
 - `-B` avoids rewriting a `.pyc` under `engine/plan-protocol/tests/` that is tracked in Git.
-- The determinism check is run by hand; nothing runs it automatically. See [`engine/runner/README.md`](engine/runner/README.md).
-- `engine/render/` has no automated test.
+- The determinism check runs automatically only on pushes to `p1-runner` in the private engine fork. Changes in this repo do not trigger it: run `engine/runner/ci.sh` by hand. See [`engine/runner/README.md`](engine/runner/README.md).
+- `engine/render/` and `demo/` have no automated tests.
 
 ## Shared rules
 
@@ -51,3 +54,4 @@ Run from the repository root.
 - **Do not commit** OpenRA engine sources, engine build output or Red Alert content.
 - **Do not commit secrets:** API keys, bot tokens, `ATL_OPS_TOKEN`, presigned upload URLs, `.env` or `.dev.vars` files.
 - Real LLM calls cost money against a shared USD 10 monthly budget. Do not make them from tests.
+- `demo/run_e2e.py run --real` is a paid call. It keeps its own ledger and caps, so the harness ledger does not count that spend.

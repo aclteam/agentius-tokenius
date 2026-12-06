@@ -74,17 +74,20 @@ for as long as a battle must stay re-runnable; rebuilding the same commit does n
 python3 -I check_determinism.py --image atl-runner [--seed N] [--time-limit S] [PLAN_A PLAN_B]
 ```
 
-**This is not running as CI.** Actions are disabled in the private fork repo, so nothing runs automatically. `hooks/pre-push` is a
-sample that is not installed, and it only sees changes in this repo, not in the fork.
+**CI is on for the engine fork.** `.github/workflows/atl-determinism.yml` on `p1-runner` runs `ci.sh` on
+`ubuntu-24.04` (amd64) in the private `akezhanmussa/openra-atl`
+([first run](https://github.com/akezhanmussa/openra-atl/actions/runs/47697258450),
+[second run](https://github.com/akezhanmussa/openra-atl/actions/runs/47697619017), both passed).
 
-A GitHub workflow is committed on `p1-runner` (`28429a2818`, `.github/workflows/atl-determinism.yml`) and has
-never run on GitHub. To turn it on:
-
-1. Done: the private standalone repo exists and the branches are pushed.
-2. Enable Actions and disable upstream's `ci.yml` ("Continuous Integration"): it runs on every
-   push and includes a Windows job.
-3. This repo is private, so the workflow needs read access: add a read-only deploy key to it and store the private half
-   in the fork repo as the secret `AT_DEPLOY_KEY`. Until then the workflow fails without running the check.
+* It reads this repo's default branch with a read-only deploy key; the private half is the fork repo's secret
+  `AT_DEPLOY_KEY`.
+* **A change in this repo alone does not trigger it**, and the workflow is not on the fork's default branch, so GitHub
+  offers no "Run workflow" button. Re-run the latest run (it checks out this repo's `main` again) or run `ci.sh` by
+  hand. `hooks/pre-push` is a sample that is not installed.
+* **Other fork branches have no determinism check and still carry upstream's workflows**, which could not be disabled
+  in GitHub's settings because it has never registered them. They are deleted on `p1-runner` only. Before pushing
+  code to another branch (e.g. `atl-release`), delete `ci.yml` there: it runs on code pushes and has a Windows job.
+  Release-style tags (`release-*`, `playtest-*`, `devtest-*`) on such a branch would start upstream packaging.
 
 Harness integration (L10): [`HANDOVER-L10.md`](HANDOVER-L10.md).
 

@@ -1,0 +1,268 @@
+{
+  "scenario": "Crossroads placeholder",
+  "map": {
+    "width": 80,
+    "height": 64
+  },
+  "time_limit_s": 90,
+  "sides": [
+    "germany",
+    "usa"
+  ],
+  "unit_types": {
+    "de_medium": {
+      "mobile": true,
+      "points": 250
+    },
+    "de_heavy": {
+      "mobile": true,
+      "points": 500
+    },
+    "de_rifle": {
+      "mobile": true,
+      "points": 60
+    },
+    "de_mg": {
+      "mobile": true,
+      "points": 100
+    },
+    "de_at": {
+      "mobile": true,
+      "points": 90
+    },
+    "de_howitzer": {
+      "mobile": true,
+      "points": 300
+    },
+    "us_medium": {
+      "mobile": true,
+      "points": 220
+    },
+    "us_heavy": {
+      "mobile": true,
+      "points": 400
+    },
+    "us_rifle": {
+      "mobile": true,
+      "points": 60
+    },
+    "us_mg": {
+      "mobile": true,
+      "points": 100
+    },
+    "us_at": {
+      "mobile": true,
+      "points": 90
+    },
+    "us_howitzer": {
+      "mobile": true,
+      "points": 300
+    }
+  },
+  "units": [
+    {
+      "id": "GMed1",
+      "type": "de_medium",
+      "side": "germany"
+    },
+    {
+      "id": "GMed2",
+      "type": "de_medium",
+      "side": "germany"
+    },
+    {
+      "id": "GMed3",
+      "type": "de_medium",
+      "side": "germany"
+    },
+    {
+      "id": "GHeavy1",
+      "type": "de_heavy",
+      "side": "germany"
+    },
+    {
+      "id": "GRifle1",
+      "type": "de_rifle",
+      "side": "germany"
+    },
+    {
+      "id": "GRifle2",
+      "type": "de_rifle",
+      "side": "germany"
+    },
+    {
+      "id": "GRifle3",
+      "type": "de_rifle",
+      "side": "germany"
+    },
+    {
+      "id": "GRifle4",
+      "type": "de_rifle",
+      "side": "germany"
+    },
+    {
+      "id": "GRifle5",
+      "type": "de_rifle",
+      "side": "germany"
+    },
+    {
+      "id": "GRifle6",
+      "type": "de_rifle",
+      "side": "germany"
+    },
+    {
+      "id": "GMg1",
+      "type": "de_mg",
+      "side": "germany"
+    },
+    {
+      "id": "GMg2",
+      "type": "de_mg",
+      "side": "germany"
+    },
+    {
+      "id": "GMg3",
+      "type": "de_mg",
+      "side": "germany"
+    },
+    {
+      "id": "GAt1",
+      "type": "de_at",
+      "side": "germany"
+    },
+    {
+      "id": "GAt2",
+      "type": "de_at",
+      "side": "germany"
+    },
+    {
+      "id": "GHow1",
+      "type": "de_howitzer",
+      "side": "germany"
+    },
+    {
+      "id": "UMed1",
+      "type": "us_medium",
+      "side": "usa"
+    },
+    {
+      "id": "UMed2",
+      "type": "us_medium",
+      "side": "usa"
+    },
+    {
+      "id": "UMed3",
+      "type": "us_medium",
+      "side": "usa"
+    },
+    {
+      "id": "UHeavy1",
+      "type": "us_heavy",
+      "side": "usa"
+    },
+    {
+      "id": "URifle1",
+      "type": "us_rifle",
+      "side": "usa"
+    },
+    {
+      "id": "URifle2",
+      "type": "us_rifle",
+      "side": "usa"
+    },
+    {
+      "id": "URifle3",
+      "type": "us_rifle",
+      "side": "usa"
+    },
+    {
+      "id": "URifle4",
+      "type": "us_rifle",
+      "side": "usa"
+    },
+    {
+      "id": "URifle5",
+      "type": "us_rifle",
+      "side": "usa"
+    },
+    {
+      "id": "URifle6",
+      "type": "us_rifle",
+      "side": "usa"
+    },
+    {
+      "id": "URifle7",
+      "type": "us_rifle",
+      "side": "usa"
+    },
+    {
+      "id": "UMg1",
+      "type": "us_mg",
+      "side": "usa"
+    },
+    {
+      "id": "UMg2",
+      "type": "us_mg",
+      "side": "usa"
+    },
+    {
+      "id": "UMg3",
+      "type": "us_mg",
+      "side": "usa"
+    },
+    {
+      "id": "UAt1",
+      "type": "us_at",
+      "side": "usa"
+    },
+    {
+      "id": "UAt2",
+      "type": "us_at",
+      "side": "usa"
+    },
+    {
+      "id": "UAt3",
+      "type": "us_at",
+      "side": "usa"
+    },
+    {
+      "id": "UHow1",
+      "type": "us_howitzer",
+      "side": "usa"
+    }
+  ],
+  "named_points": {
+    "Bridge": {
+      "x": 39,
+      "y": 32
+    },
+    "EastVillage": {
+      "x": 49,
+      "y": 29
+    },
+    "GerRally": {
+      "x": 6,
+      "y": 32
+    },
+    "GerStart": {
+      "x": 10,
+      "y": 32
+    },
+    "NorthBridge": {
+      "x": 39,
+      "y": 12
+    },
+    "UsaRally": {
+      "x": 74,
+      "y": 32
+    },
+    "UsaStart": {
+      "x": 70,
+      "y": 32
+    },
+    "WestVillage": {
+      "x": 29,
+      "y": 29
+    }
+  }
+}

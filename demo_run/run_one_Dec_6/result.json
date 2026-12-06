@@ -1,0 +1,50 @@
+{
+  "schema": "atl-result/0",
+  "winner": "germany",
+  "draw": false,
+  "reason": "time_limit",
+  "duration": {
+    "ticks": 2250,
+    "seconds": 90.0,
+    "time_limit_ticks": 2250
+  },
+  "sides": {
+    "germany": {
+      "start_value": 2390,
+      "remaining_value": 2210,
+      "remaining_permille": 924,
+      "remaining_pct": 92.4,
+      "plan_file": "inputs/germany.json",
+      "plan_sha256": "567f65ab3835c27136b0edfa32fd83fa59bd367e3ffb882926eeba01590a983c"
+    },
+    "usa": {
+      "start_value": 2350,
+      "remaining_value": 500,
+      "remaining_permille": 212,
+      "remaining_pct": 21.2,
+      "plan_file": "inputs/usa.json",
+      "plan_sha256": "a211fee35dc8908a7c611e3c26af069d5fba6b6cb873b66922d10007c14ed3c7"
+    }
+  },
+  "seed": 5,
+  "sync_hash": -936708643,
+  "map": {
+    "base": "crossroads",
+    "file": "map.oramap",
+    "uid": "b515abe1947aa9ce8802f13625caf6afea9b381b",
+    "sha256": "1bf6fd8b3be6ef1255f56d98053157d5e688104cb081190fcef5ac7083ef1371"
+  },
+  "replay": {
+    "file": "replay.orarep",
+    "sha256": "e01cefb04815e2670b7f9907a8b30befcfddb72f6d16a8a06cf474189888d5e1",
+    "final_tick": 2250
+  },
+  "runner": {
+    "mode": "host",
+    "image_digest": null,
+    "image_ref": null,
+    "platform": "host/darwin-arm64",
+    "engine_commit": "c059326dbe303e7421edb826a528c1dc5c8c7cae",
+    "wall_seconds": 3.3
+  }
+}

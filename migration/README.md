@@ -28,14 +28,15 @@ _2026-12-06. Five investigators, one report each. Nobody installed or ran Godot,
 
 ## Suggested next steps
 
-1. Back up the OpenRA fork to a team remote and confirm it restores.
-2. Settle decision 1.
-3. If still migrating, run a time-boxed spike (about a week) with a stop gate: same state hash on macOS arm64, Linux arm64 and Linux amd64, plus an unattended MP4 in Docker.
+Follow the [work plan and team split](06-work-plan.md). It starts with the decisions above and a restore check of the fork's backup. Its estimate is higher than the one above: about 102 person-days before contingency.
 
 ## Reports
 
+Reports 01–05 predate the battle job, strength telemetry, determinism CI and fork backup now on `main`.
+
 | Report | Covers |
 |---|---|
+| [06 Work plan and split](06-work-plan.md) | Tasks, owners, gates, effect on league work |
 | [01 Simulation and determinism](01-simulation-determinism.md) | Headless runs, determinism rules, language, replay format, spike criteria |
 | [02 Game-logic parity](02-game-logic-parity.md) | Behaviour to rebuild, data conversion. **Incomplete** |
 | [03 Plan executor and contracts](03-plan-executor-and-contracts.md) | Keep, change, delete; executor acceptance checklist; runner contract |

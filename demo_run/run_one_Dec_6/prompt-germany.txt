@@ -1,0 +1,272 @@
+Write one complete plan for the axis side in this simulated match.
+Return a single JSON object that follows the plan rules. Use only the listed capabilities. Omit Markdown and commentary.
+
+Plan rules
+Set the plan's side field to "germany". Use the unit IDs and named points from the validation context.
+Plan JSON Schema
+{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"atl-plan/0","title":"ATL battle plan, protocol v0","description":"One JSON battle plan per side. Engine-agnostic and LLM-agnostic. Time is in seconds of game time (the compiler converts to ticks); positions are integer map cells. Hand-written; checked by atlplan/jsonschema_lite.py (a stdlib subset validator), so only the keywords listed in that module are used.","type":"object","additionalProperties":false,"required":["protocol","side","squads"],"properties":{"protocol":{"const":"atl-plan/0"},"side":{"$ref":"#/$defs/id","description":"Side this plan commands, as named in the scenario (e.g. germany)."},"title":{"type":"string","maxLength":120},"summary":{"type":"string","maxLength":2000,"description":"Free-text rationale. Public with the plan (Q32). Never read by the engine."},"retreat_to":{"$ref":"#/$defs/id","description":"Default target for a trigger action move/attack_move that has no 'to'. Names a waypoint."},"waypoints":{"type":"object","description":"Plan-defined named points. Orders and triggers may also name the scenario's own named points.","maxProperties":64,"propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/point"}},"squads":{"type":"array","minItems":1,"maxItems":32,"items":{"$ref":"#/$defs/squad"}}},"$defs":{"id":{"type":"string","pattern":"^[A-Za-z][A-Za-z0-9_]{0,31}$"},"stance":{"enum":["hold_fire","return_fire","defend","attack_anything"],"description":"hold_fire: never shoot. return_fire: shoot only when shot at. defend: shoot what is in range but never chase. attack_anything: shoot and chase (default)."},"seconds":{"type":"integer","minimum":0,"maximum":7200},"radius":{"type":"integer","minimum":1,"maximum":64,"description":"Cells."},"point":{"type":"object","additionalProperties":false,"required":["x","y"],"properties":{"x":{"type":"integer","minimum":0,"maximum":1023},"y":{"type":"integer","minimum":0,"maximum":1023}}},"squad":{"type":"object","additionalProperties":false,"required":["id","units","orders"],"properties":{"id":{"$ref":"#/$defs/id"},"name":{"type":"string","maxLength":80},"units":{"type":"array","minItems":1,"maxItems":64,"uniqueItems":true,"items":{"$ref":"#/$defs/id"},"description":"Scenario unit ids."},"start_delay_s":{"$ref":"#/$defs/seconds","description":"Seconds of game time before the first order. Default 0."},"stance":{"$ref":"#/$defs/stance","description":"Default stance for the squad. Default attack_anything."},"orders":{"type":"array","minItems":1,"maxItems":64,"items":{"$ref":"#/$defs/order"},"description":"Legs, run in sequence."},"triggers":{"type":"array","maxItems":16,"items":{"$ref":"#/$defs/trigger"}}}},"order":{"oneOf":[{"title":"move/attack_move: {kind, to}","type":"object","additionalProperties":false,"required":["kind","to"],"properties":{"kind":{"enum":["move","attack_move"]},"to":{"$ref":"#/$defs/id"},"stance":{"$ref":"#/$defs/stance"}}},{"title":"hunt: {kind}","type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"const":"hunt"},"stance":{"$ref":"#/$defs/stance"}}},{"title":"hold: {kind, duration_s?}","type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"const":"hold"},"duration_s":{"type":"integer","minimum":1,"maximum":7200,"description":"Omit to hold until the end of the battle (terminal order)."},"stance":{"$ref":"#/$defs/stance"}}}]},"action":{"oneOf":[{"title":"move/attack_move: {kind, to?}","type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"enum":["move","attack_move"]},"to":{"$ref":"#/$defs/id"},"stance":{"$ref":"#/$defs/stance"}}},{"title":"hunt: {kind}","type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"const":"hunt"},"stance":{"$ref":"#/$defs/stance"}}},{"title":"hold: {kind}","type":"object","additionalProperties":false,"required":["kind"],"properties":{"kind":{"const":"hold"},"stance":{"$ref":"#/$defs/stance"}}}]},"condition":{"description":"Exactly one condition key. Evaluated per squad each executor poll while the squad is running its plan.","oneOf":[{"title":"strength_below: number in (0,1]","type":"object","additionalProperties":false,"required":["strength_below"],"properties":{"strength_below":{"type":"number","exclusiveMinimum":0,"maximum":1,"description":"Live HP / starting HP of the squad is below this."}}},{"title":"time_after_s: seconds","type":"object","additionalProperties":false,"required":["time_after_s"],"properties":{"time_after_s":{"$ref":"#/$defs/seconds","description":"Battle clock (not squad clock) has reached this many seconds."}}},{"title":"enemy_spotted: {radius, near?}","type":"object","additionalProperties":false,"required":["enemy_spotted"],"properties":{"enemy_spotted":{"type":"object","additionalProperties":false,"required":["radius"],"properties":{"radius":{"$ref":"#/$defs/radius"},"near":{"$ref":"#/$defs/id","description":"Waypoint. Omit to mean the squad's own position."}}}}},{"title":"area_taken: {at, radius}","type":"object","additionalProperties":false,"required":["area_taken"],"properties":{"area_taken":{"type":"object","additionalProperties":false,"required":["at","radius"],"properties":{"at":{"$ref":"#/$defs/id"},"radius":{"$ref":"#/$defs/radius"}},"description":"Squad has a live unit inside the circle and no visible enemy is inside it."}}},{"title":"squad_destroyed: squad id","type":"object","additionalProperties":false,"required":["squad_destroyed"],"properties":{"squad_destroyed":{"$ref":"#/$defs/id","description":"Another squad of this plan has no live units."}}}]},"trigger":{"type":"object","additionalProperties":false,"required":["id","when","do"],"properties":{"id":{"$ref":"#/$defs/id"},"when":{"$ref":"#/$defs/condition"},"do":{"$ref":"#/$defs/action"}}}}}
+
+Validation context
+{"map": {"height": 64, "width": 80}, "named_points": {"Bridge": {"x": 39, "y": 32}, "EastVillage": {"x": 49, "y": 29}, "GerRally": {"x": 6, "y": 32}, "GerStart": {"x": 10, "y": 32}, "NorthBridge": {"x": 39, "y": 12}, "UsaRally": {"x": 74, "y": 32}, "UsaStart": {"x": 70, "y": 32}, "WestVillage": {"x": 29, "y": 29}}, "scenario": "crossroads-llm-20261206-203806", "sides": ["germany", "usa"], "time_limit_s": 90, "unit_types": {"de_at": {"mobile": true, "points": 90}, "de_heavy": {"mobile": true, "points": 500}, "de_howitzer": {"mobile": true, "points": 300}, "de_medium": {"mobile": true, "points": 250}, "de_mg": {"mobile": true, "points": 100}, "de_rifle": {"mobile": true, "points": 60}, "us_at": {"mobile": true, "points": 90}, "us_heavy": {"mobile": true, "points": 400}, "us_howitzer": {"mobile": true, "points": 300}, "us_medium": {"mobile": true, "points": 220}, "us_mg": {"mobile": true, "points": 100}, "us_rifle": {"mobile": true, "points": 60}}, "units": [{"id": "GMed1", "side": "germany", "type": "de_medium"}, {"id": "GMed2", "side": "germany", "type": "de_medium"}, {"id": "GMed3", "side": "germany", "type": "de_medium"}, {"id": "GHeavy1", "side": "germany", "type": "de_heavy"}, {"id": "GRifle1", "side": "germany", "type": "de_rifle"}, {"id": "GRifle2", "side": "germany", "type": "de_rifle"}, {"id": "GRifle3", "side": "germany", "type": "de_rifle"}, {"id": "GRifle4", "side": "germany", "type": "de_rifle"}, {"id": "GRifle5", "side": "germany", "type": "de_rifle"}, {"id": "GRifle6", "side": "germany", "type": "de_rifle"}, {"id": "GMg1", "side": "germany", "type": "de_mg"}, {"id": "GMg2", "side": "germany", "type": "de_mg"}, {"id": "GMg3", "side": "germany", "type": "de_mg"}, {"id": "GAt1", "side": "germany", "type": "de_at"}, {"id": "GAt2", "side": "germany", "type": "de_at"}, {"id": "GHow1", "side": "germany", "type": "de_howitzer"}, {"id": "UMed1", "side": "usa", "type": "us_medium"}, {"id": "UMed2", "side": "usa", "type": "us_medium"}, {"id": "UMed3", "side": "usa", "type": "us_medium"}, {"id": "UHeavy1", "side": "usa", "type": "us_heavy"}, {"id": "URifle1", "side": "usa", "type": "us_rifle"}, {"id": "URifle2", "side": "usa", "type": "us_rifle"}, {"id": "URifle3", "side": "usa", "type": "us_rifle"}, {"id": "URifle4", "side": "usa", "type": "us_rifle"}, {"id": "URifle5", "side": "usa", "type": "us_rifle"}, {"id": "URifle6", "side": "usa", "type": "us_rifle"}, {"id": "URifle7", "side": "usa", "type": "us_rifle"}, {"id": "UMg1", "side": "usa", "type": "us_mg"}, {"id": "UMg2", "side": "usa", "type": "us_mg"}, {"id": "UMg3", "side": "usa", "type": "us_mg"}, {"id": "UAt1", "side": "usa", "type": "us_at"}, {"id": "UAt2", "side": "usa", "type": "us_at"}, {"id": "UAt3", "side": "usa", "type": "us_at"}, {"id": "UHow1", "side": "usa", "type": "us_howitzer"}]}
+
+Capabilities and map zones
+Map and deployment zones (OpenRA map cells)
+- Title=Crossroads (placeholder)
+- Tileset=ATLTEMP
+- MapSize=80,64
+- Bounds=1,1,78,62
+- zone:east: 70,32 (marker East)
+- zone:west: 10,32 (marker West)
+
+Unit capabilities (OpenRA rules values)
+- de_at
+  - Valued: Cost=90
+  - Armor: Type=Infantry
+  - Mobile: Speed=48, Locomotor=foot
+  - RevealsShroud: Range=7c0
+  - Weapon G_AT (Range=5c0, ReloadDelay=100, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=120, Spread=0c128, ValidTargets=Ground, Versus [Infantry=30, Light=120, Medium=100, Heavy=70]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@FxDirt (CreateEffect): ValidTargets=Ground
+  - Health: HP=250
+- de_heavy
+  - Valued: Cost=500
+  - Mobile: Speed=64, Locomotor=tracked
+  - RevealsShroud: Range=8c0
+  - Weapon G_Gun88 (Range=7c512, ReloadDelay=70, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=130, Spread=0c192, ValidTargets=Ground, Versus [Infantry=60, Light=120, Medium=120, Heavy=90]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=1600
+  - Armor: Type=Heavy
+- de_howitzer
+  - Valued: Cost=300
+  - Mobile: Speed=48, Locomotor=wheeled
+  - RevealsShroud: Range=6c0
+  - Weapon G_Howitzer (Range=14c0, MinRange=3c0, ReloadDelay=150, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=120, Spread=0c768, ValidTargets=Ground, Versus [Infantry=100, Light=70, Medium=30, Heavy=15]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=350
+  - Armor: Type=Light
+- de_medium
+  - Valued: Cost=250
+  - Mobile: Speed=85, Locomotor=tracked
+  - RevealsShroud: Range=8c0
+  - Weapon G_Gun75 (Range=6c512, ReloadDelay=50, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=80, Spread=0c192, ValidTargets=Ground, Versus [Infantry=50, Light=100, Medium=100, Heavy=55]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=900
+  - Armor: Type=Medium
+- de_mg
+  - Valued: Cost=100
+  - Armor: Type=Infantry
+  - Mobile: Speed=48, Locomotor=foot
+  - RevealsShroud: Range=7c0
+  - Weapon G_MG (Range=6c0, ReloadDelay=36, Burst=5, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=8, Spread=0c64, ValidTargets=Ground, Versus [Infantry=150, Light=40, Medium=3, Heavy=1]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@FxDirt (CreateEffect): ValidTargets=Ground
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=250
+- de_rifle
+  - Valued: Cost=60
+  - Armor: Type=Infantry
+  - Mobile: Speed=56, Locomotor=foot
+  - RevealsShroud: Range=7c0
+  - Weapon G_Rifle (Range=5c0, ReloadDelay=15, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=10, Spread=0c64, ValidTargets=Ground, Versus [Infantry=100, Light=25, Medium=3, Heavy=1]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@FxDirt (CreateEffect): ValidTargets=Ground
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=300
+- us_at
+  - Valued: Cost=90
+  - Armor: Type=Infantry
+  - Mobile: Speed=48, Locomotor=foot
+  - RevealsShroud: Range=7c0
+  - Weapon U_AT (Range=5c0, ReloadDelay=100, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=115, Spread=0c128, ValidTargets=Ground, Versus [Infantry=30, Light=120, Medium=100, Heavy=70]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@FxDirt (CreateEffect): ValidTargets=Ground
+  - Health: HP=250
+- us_heavy
+  - Valued: Cost=400
+  - Mobile: Speed=64, Locomotor=tracked
+  - RevealsShroud: Range=8c0
+  - Weapon U_Gun90 (Range=7c256, ReloadDelay=65, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=120, Spread=0c192, ValidTargets=Ground, Versus [Infantry=60, Light=120, Medium=120, Heavy=90]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=1400
+  - Armor: Type=Heavy
+- us_howitzer
+  - Valued: Cost=300
+  - Mobile: Speed=48, Locomotor=wheeled
+  - RevealsShroud: Range=6c0
+  - Weapon U_Howitzer (Range=14c0, MinRange=3c0, ReloadDelay=150, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=120, Spread=0c768, ValidTargets=Ground, Versus [Infantry=100, Light=70, Medium=30, Heavy=15]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=350
+  - Armor: Type=Light
+- us_medium
+  - Valued: Cost=220
+  - Mobile: Speed=85, Locomotor=tracked
+  - RevealsShroud: Range=8c0
+  - Weapon U_Gun75 (Range=6c512, ReloadDelay=45, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=75, Spread=0c192, ValidTargets=Ground, Versus [Infantry=50, Light=100, Medium=100, Heavy=55]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=850
+  - Armor: Type=Medium
+- us_mg
+  - Valued: Cost=100
+  - Armor: Type=Infantry
+  - Mobile: Speed=48, Locomotor=foot
+  - RevealsShroud: Range=7c0
+  - Weapon U_MG (Range=6c0, ReloadDelay=36, Burst=5, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=8, Spread=0c64, ValidTargets=Ground, Versus [Infantry=150, Light=40, Medium=3, Heavy=1]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@FxDirt (CreateEffect): ValidTargets=Ground
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=250
+- us_rifle
+  - Valued: Cost=60
+  - Armor: Type=Infantry
+  - Mobile: Speed=56, Locomotor=foot
+  - RevealsShroud: Range=7c0
+  - Weapon U_Rifle (Range=5c0, ReloadDelay=15, ValidTargets=Ground)
+    - Warhead@Dam (SpreadDamage): Damage=11, Spread=0c64, ValidTargets=Ground, Versus [Infantry=100, Light=25, Medium=3, Heavy=1]
+    - Warhead@FxSpark (CreateEffect): ValidTargets=Vehicle
+    - Warhead@FxDirt (CreateEffect): ValidTargets=Ground
+    - Warhead@Supp (GrantExternalCondition): ValidTargets=Infantry
+  - Health: HP=300
+
+Terrain: x grows east, y grows south. These rectangles are blocked (the narrow column in the middle of the map is a river, and the gaps in it are the crossings):
+- x 8..13, y 6..12
+- x 20..26, y 40..48
+- x 24..30, y 52..58
+- x 28..33, y 20..25
+- x 38..39, y 1..11
+- x 38..39, y 14..30
+- x 38..39, y 34..62
+- x 46..51, y 20..25
+- x 46..52, y 40..46
+- x 50..56, y 6..10
+- x 66..71, y 50..56
+
+Starting cell of every unit instance, both sides
+GMed1(14,18), GMed2(14,20), GMed3(14,22), GHeavy1(14,24), GRifle1(14,26), GRifle2(14,28), GRifle3(14,30), GRifle4(14,32), GRifle5(14,34), GRifle6(14,36), GMg1(14,38), GMg2(14,40), GMg3(14,42), GAt1(14,44), GAt2(12,18), GHow1(12,20), UMed1(64,18), UMed2(64,20), UMed3(64,22), UHeavy1(64,24), URifle1(64,26), URifle2(64,28), URifle3(64,30), URifle4(64,32), URifle5(64,34), URifle6(64,36), URifle7(64,38), UMg1(64,40), UMg2(64,42), UMg3(64,44), UAt1(66,18), UAt2(66,20), UAt3(66,22), UHow1(66,24)
+
+How the battle is decided
+- Both plans run at the same time with no further input. The clock stops at 90 seconds of game time.
+- At the time limit the side with the lower percentage of its starting army value (unit points) loses.
+- Fog of war is on.
+- Speed is in 1/1024 cell per tick at 25 ticks per second: Speed=56 is about 1.4 cells per second, 85 about 2.1,
+  48 about 1.2. Weapon Range XcY means X cells plus Y/1024 of a cell. Plan timings to fit inside 90 s.
+
+How the engine executes a plan
+- A squad waits start_delay_s, then runs its orders one after another. A move or attack_move leg ends when every
+  living unit has arrived within 3 cells of the target or stopped (or after 60 s). move ignores enemies;
+  attack_move fights on the way; hunt seeks any enemy and never ends; hold stays, and never ends without duration_s.
+- Fast units in a moving squad wait for slow ones, so do not mix tanks with infantry if the tanks should be quick.
+- Triggers are checked while the squad runs or after its orders finish. The first trigger that fires takes the
+  squad over for good: its remaining orders are dropped and only the trigger's action is carried out.
+- A unit cannot fire closer than its MinRange. RevealsShroud Range is vision range, and a side shares its vision.
+
+Output format (strict, any violation rejects the whole plan with no retry)
+- Reply with the JSON object only: first character { and last character }. No code fences, no comments, no
+  trailing commas, no duplicate keys, no fields that are not in the schema.
+- Command only your own side's units, using the exact instance ids listed above (not unit type names).
+  Each unit id appears in at most one squad. Put every one of your units in a squad.
+- Every "to", "near", "at" and "retreat_to" value is one of the named points in the validation context or a key of
+  your own "waypoints". Do not redefine a named point in "waypoints". Waypoints must be on open ground.
+- squad_destroyed names another squad of your own plan.
+- Keep "summary" under 600 characters and the whole plan compact.
+
+Shape of a plan (placeholders in angle brackets must be replaced; this is not advice on tactics)
+{"protocol":"atl-plan/0","side":"<your faction>","title":"<short>","summary":"<public rationale>",
+ "retreat_to":"<point name>","waypoints":{"<NewPointName>":{"x":20,"y":32}},
+ "squads":[{"id":"<squad_id>","units":["<unit id>"],"start_delay_s":0,"stance":"attack_anything",
+   "orders":[{"kind":"attack_move","to":"<point name>"},{"kind":"hold"}],
+   "triggers":[{"id":"<trigger_id>","when":{"strength_below":0.4},"do":{"kind":"move","to":"<point name>"}}]}]}
+
+Scenario and starting positions for both sides
+{
+  "scenario_id": "crossroads-llm-20261206-203806",
+  "map_id": "crossroads",
+  "time_limit_s": 90,
+  "historical_context": "A fictional WW2-style meeting engagement for a river crossroads between two villages. This is a computer game simulation.",
+  "axis": {
+    "faction_id": "germany",
+    "units": [
+      {
+        "unit_id": "de_rifle",
+        "count": 6,
+        "start_zone": "zone:west"
+      },
+      {
+        "unit_id": "de_mg",
+        "count": 3,
+        "start_zone": "zone:west"
+      },
+      {
+        "unit_id": "de_at",
+        "count": 2,
+        "start_zone": "zone:west"
+      },
+      {
+        "unit_id": "de_medium",
+        "count": 3,
+        "start_zone": "zone:west"
+      },
+      {
+        "unit_id": "de_heavy",
+        "count": 1,
+        "start_zone": "zone:west"
+      },
+      {
+        "unit_id": "de_howitzer",
+        "count": 1,
+        "start_zone": "zone:west"
+      }
+    ]
+  },
+  "allies": {
+    "faction_id": "usa",
+    "units": [
+      {
+        "unit_id": "us_rifle",
+        "count": 7,
+        "start_zone": "zone:east"
+      },
+      {
+        "unit_id": "us_mg",
+        "count": 3,
+        "start_zone": "zone:east"
+      },
+      {
+        "unit_id": "us_at",
+        "count": 3,
+        "start_zone": "zone:east"
+      },
+      {
+        "unit_id": "us_medium",
+        "count": 3,
+        "start_zone": "zone:east"
+      },
+      {
+        "unit_id": "us_heavy",
+        "count": 1,
+        "start_zone": "zone:east"
+      },
+      {
+        "unit_id": "us_howitzer",
+        "count": 1,
+        "start_zone": "zone:east"
+      }
+    ]
+  }
+}
