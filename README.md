@@ -15,3 +15,41 @@ LLM fights in war simulations
 ### Skills
 
 - **bo-katan** — Herdr session commander: spawns, checks on, and recalls Herdr spaces, tabs and agents from a plain-language request.
+
+## LLM budget
+
+The Python harness shares a USD 10 budget per UTC calendar month. Run all ATL
+workers against the same persistent SQLite file by passing the same absolute
+`budget_path` to `OpenRouterClient`. The default is `.atl-budget.sqlite3` in the
+working directory. Use a dedicated OpenRouter key for ATL.
+
+Each registry entry needs the model's full context window, acceptable input
+and output prices in USD per million tokens, and an output token limit. Set
+the context window at least as high as any eligible route's input capacity.
+The client reserves the full context at the input price ceiling plus the
+maximum output charge. It sends those price ceilings and the output limit
+with the request. This conservative estimate can block a call that might
+have fit at its actual cost.
+
+Use `client.budget.totals()` for the current month's confirmed spend and
+reserved spend, in USD, or pass a `YYYY-MM` month to inspect history.
+Calls are attributed to the UTC month in which they start. If a response
+has no usable billing data, its reservation remains charged against that
+month's available budget. The ledger covers calls made through this client
+and begins tracking when enabled.
+
+## Scenario files
+
+The Python harness reads version 1 scenario JSON with
+`harness.scenario.load_scenario(path)`. See the
+[example scenario](harness/fixtures/scenario-v1.json) for the file layout.
+
+Each file specifies a scenario ID, map ID, positive time limit in seconds,
+historical context, and exactly two armies (`axis` and `allies`). Each army
+has a faction ID and at least one unit group. A group gives a unit ID, a
+positive unit count, and a starting zone ID. Use separate groups when the
+same unit type starts in multiple zones.
+
+The loader validates the file structure. Map, faction, unit and zone IDs
+need to be resolved against the engine assets before a match runs. The example's
+asset IDs are placeholders for harness development.
