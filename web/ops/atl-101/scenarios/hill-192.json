@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "hill-192",
+  "map_id": "draft-hill-192",
+  "time_limit_s": 720,
+  "historical_context": "On 11 July 1944 the U.S. 2nd Infantry Division took Hill 192 on the approach to Saint-Lô. The league scenario compresses the hedgerow terrain into a small infantry-heavy engagement in broken fields.",
+  "armies": {
+    "axis": {
+      "faction_id": "germany",
+      "units": [
+        {
+          "unit_id": "rifle_squad",
+          "count": 6,
+          "start_zone": "zone:axis-hill"
+        },
+        {
+          "unit_id": "mg_team",
+          "count": 2,
+          "start_zone": "zone:axis-hill"
+        },
+        {
+          "unit_id": "at_team",
+          "count": 1,
+          "start_zone": "zone:axis-hill"
+        }
+      ]
+    },
+    "allies": {
+      "faction_id": "usa",
+      "units": [
+        {
+          "unit_id": "rifle_squad",
+          "count": 6,
+          "start_zone": "zone:allies-fields"
+        },
+        {
+          "unit_id": "mg_team",
+          "count": 1,
+          "start_zone": "zone:allies-fields"
+        },
+        {
+          "unit_id": "at_team",
+          "count": 1,
+          "start_zone": "zone:allies-fields"
+        }
+      ]
+    }
+  }
+}
