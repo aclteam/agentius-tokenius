@@ -1,14 +1,44 @@
+import { Faceoff } from "@/app/components/faceoff";
 import { LeagueShell } from "@/app/components/league-shell";
-import { database, formatDate } from "@/lib/league";
+import { database, formatDate, now, publicFights } from "@/lib/league";
+import { listModelRecords } from "@/lib/records";
 
 export const dynamic = "force-dynamic";
 
-export default async function Cards() {
-  const cards = await database().prepare("SELECT number,starts_at FROM cards WHERE published = 1 ORDER BY starts_at DESC")
-    .all<{ number: number; starts_at: number }>();
-  return <LeagueShell title="Fight cards" active="cards">
-    {cards.results.length ? <ul className="league-list">{cards.results.map(card => <li key={card.number}>
-      <a href={`/cards/${card.number}`}><strong>ATL {card.number}</strong><span>{formatDate(card.starts_at)}</span></a>
-    </li>)}</ul> : <p>No fight cards have been announced.</p>}
+type Event = {
+  number: number; starts_at: number; title: string | null;
+  axis_model: string | null; allies_model: string | null; weight_class: string | null;
+};
+
+export default async function Events() {
+  const db = database();
+  const at = now();
+  const [cards, records] = await Promise.all([
+    db.prepare(`SELECT c.number,c.starts_at,h.title,h.axis_model,h.allies_model,h.weight_class
+      FROM cards c LEFT JOIN (${publicFights}) h ON h.card = c.number AND h.slot = 0
+      WHERE c.published = 1 ORDER BY CASE WHEN c.starts_at > ?1 THEN 0 ELSE 1 END,
+        CASE WHEN c.starts_at > ?1 THEN c.starts_at END, c.starts_at DESC`).bind(at).all<Event>(),
+    listModelRecords(db, at),
+  ]);
+  const groups = [
+    { label: "Upcoming events", events: cards.results.filter(card => card.starts_at > at) },
+    { label: "Past events", events: cards.results.filter(card => card.starts_at <= at) },
+  ];
+
+  return <LeagueShell title="Events" active="cards">
+    {cards.results.length ? groups.filter(group => group.events.length).map(group => <section className="event-group" key={group.label}>
+      <h2>{group.label}</h2>
+      <div className="event-list">{group.events.map(card => <article className="event-row" key={card.number}>
+        <div className="event-meta">
+          <p className="eyebrow">ATL {card.number}</p>
+          <h3>{card.title ?? "Headliners to be announced"}</h3>
+          <p><time dateTime={new Date(card.starts_at * 1000).toISOString()}>{formatDate(card.starts_at)}</time></p>
+        </div>
+        {card.axis_model && card.allies_model && card.weight_class && <Faceoff matchup={{
+          axis_model: card.axis_model, allies_model: card.allies_model, weight_class: card.weight_class,
+        }} records={records}/>}
+        <a className="button button-secondary event-link" href={`/cards/${card.number}`}>View ATL {card.number} <span aria-hidden="true">↗</span></a>
+      </article>)}</div>
+    </section>) : <p>No fight cards have been announced.</p>}
   </LeagueShell>;
 }

@@ -1,9 +1,12 @@
 import { env } from "cloudflare:workers";
 import { LeagueShell } from "@/app/components/league-shell";
-import { MarketBadge, MarketCard } from "@/app/components/market-card";
+import { Faceoff } from "@/app/components/faceoff";
+import { MarketBadge, FightRow } from "@/app/components/market-card";
 import { PredictionChart } from "@/app/components/prediction-chart";
 import { formatDate, now } from "@/lib/league";
 import { formatVolume, isDemo, listMarkets, marketHistory, marketOutcome, marketStatus } from "@/lib/market";
+
+import { listModelRecords } from "@/lib/records";
 
 export const dynamic = "force-dynamic";
 
@@ -12,8 +15,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const filter = view === "open" || view === "resolved" ? view : "all";
   const at = now();
   const db = env.DB;
-  const markets = db ? await listMarkets(db, at) : [];
-  const featured = markets.find(market => marketStatus(market, at) === "Open") ?? markets[0];
+  const [markets, records] = db ? await Promise.all([listMarkets(db, at), listModelRecords(db, at)]) : [[], []];
+  const featured = markets.find(market => market.slot === 0 && marketStatus(market, at) === "Open") ??
+    markets.find(market => marketStatus(market, at) === "Open") ?? markets[0];
   const end = featured ? Math.min(at, featured.starts_at) : at;
   const history = featured && db ? await marketHistory(db, featured.id, end) : [];
   const shown = markets.filter(market => filter === "all" || marketStatus(market, at).toLowerCase() === filter);
@@ -29,10 +33,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     </div>
     <section className="market-feature" aria-label={featured ? "Featured market" : "Upcoming fight markets"}>
       <div className="feature-copy">
-        <div className="feature-kicker"><span>Featured market</span>{featured && <MarketBadge status={marketStatus(featured, at)}/>}</div>
+        <div className="feature-kicker"><span>{featured ? `ATL ${featured.card} / ${featured.slot === 0 ? "Main event" : "Featured matchup"}` : "Featured matchup"}</span>{featured && <MarketBadge status={marketStatus(featured, at)}/>}</div>
         <h2>{featured ? featured.title : "The next card is on its way"}</h2>
         {featured ? <>
-          <p className="feature-match">{featured.axis_model} <span>vs</span> {featured.allies_model}</p>
+          <Faceoff matchup={featured} records={records} large/>
           <p className="feature-time">{formatDate(featured.starts_at)}</p>
           <a className="button button-primary" href={`/fights/${featured.id}`}>View market <span aria-hidden="true">↗</span></a>
         </> : <><p>Fight markets open when both models’ battle plans are published.</p>
@@ -57,7 +61,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
             href={`/?view=${item}#markets`}>{item === "all" ? "All markets" : item === "open" ? "Open" : "Resolved"}</a>)}
         </nav>
       </div>
-      {shown.length ? <div className="market-grid">{shown.map(market => <MarketCard key={market.id} market={market} at={at}/>)}</div>
+      {shown.length ? <div className="fight-list">{shown.map(market => <FightRow key={market.id} market={market} at={at} records={records}/>)}</div>
         : <div className="league-panel market-empty">No {filter === "all" ? "" : `${filter} `}fight markets to show.</div>}
     </section>
     <section id="how-it-works" className="how-it-works" aria-labelledby="how-title">

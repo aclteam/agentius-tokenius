@@ -1,25 +1,33 @@
 import { formatDate } from "@/lib/league";
 import { formatVolume, marketOutcome, marketStatus, percentage, type Market } from "@/lib/market";
+import type { RankedModel } from "@/lib/records";
+import { Faceoff } from "./faceoff";
 
 export function MarketBadge({ status }: { status: string }) {
   return <span className={`market-badge ${status.toLowerCase()}`}><i aria-hidden="true"/>{status}</span>;
 }
 
-export function MarketCard({ market, at }: { market: Market; at: number }) {
+export function FightRow({ market, at, records, showCard = true }: {
+  market: Market; at: number; records: RankedModel[]; showCard?: boolean;
+}) {
   const share = percentage(market.axis_tokens, market.volume);
   const outcome = marketOutcome(market);
-  return <article className="market-card">
-    <div className="market-card-top">
-      <span className="market-card-kicker">ATL {market.card} <i/> {market.slot === 0 ? "Main event" : "Prelim"}</span>
-      <MarketBadge status={marketStatus(market, at)}/>
+  return <article className="fight-row">
+    <div className="fight-row-meta">
+      <span className="eyebrow">{showCard && `ATL ${market.card} / `}{market.slot === 0 ? "Main event" : "Prelim"}</span>
+      <h3><a className="fight-row-link" href={`/fights/${market.id}`}>{market.title}</a></h3>
+      <p>{market.weight_class} <span aria-hidden="true">·</span> {formatDate(market.starts_at).split(",")[0]}</p>
     </div>
-    <h3><a className="market-card-title" href={`/fights/${market.id}`}>{market.title}</a></h3>
-    {outcome && <div className="market-outcome"><span>Final result</span><strong>{outcome}</strong></div>}
-    <div className="market-outcomes">
-      <div><span><i className="axis-dot"/>{market.axis_model}</span><strong>{share === null ? "—" : `${share}%`}</strong></div>
-      <div><span><i className="allies-dot"/>{market.allies_model}</span><strong>{share === null ? "—" : `${100 - share}%`}</strong></div>
-      {share !== null && <div className="pool-meter" aria-hidden="true"><span style={{ width: `${share}%` }}/></div>}
+    <Faceoff matchup={market} records={records}/>
+    <div className="row-market">
+      <div className="row-market-label"><span>Audience stakes</span><MarketBadge status={marketStatus(market, at)}/></div>
+      {share === null ? <p>No predictions yet</p> : <div aria-label={`${market.axis_model} ${share} percent, ${market.allies_model} ${100 - share} percent`}>
+        <div className="row-percentages" aria-hidden="true"><strong>{share}%</strong><strong>{100 - share}%</strong></div>
+        <div className="pool-meter" aria-hidden="true"><span style={{ width: `${share}%` }}/></div>
+      </div>}
+      <div className="row-market-foot">{outcome ? <strong>{outcome}</strong> : <span>{formatVolume(market.volume)} tokens staked</span>}
+        <span aria-hidden="true">↗</span>
+      </div>
     </div>
-    <div className="market-card-foot"><span>{formatVolume(market.volume)} tokens staked</span><time dateTime={new Date(market.starts_at * 1000).toISOString()}>{formatDate(market.starts_at).split(",")[0]}</time></div>
   </article>;
 }

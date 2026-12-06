@@ -73,6 +73,10 @@ try {
   }
   assert.equal(await formAdmin({ action: "publish" }), "Card published.");
   assert.match(await (await get("/cards/999")).text(), /Local test headline/);
+  const eventsPage = await (await get("/cards")).text();
+  assert.match(eventsPage, /Local test headline/);
+  assert.doesNotMatch(eventsPage, /Local test prelim/);
+  assert.match(eventsPage, /Win-loss-draw record 0-0-0/);
 
   const claimed = new Set();
   for (let i = 0; i < 3; i++) {
@@ -148,7 +152,9 @@ try {
   await ops("?action=claim");
   assert.match(await (await get("/results")).text(), /fixture\/axis/);
   assert.match(await (await get("/")).text(), /fixture\/axis wins/);
-  assert.match(await (await get("/cards/999")).text(), /fixture\/axis wins/);
+  const finishedCard = await (await get("/cards/999")).text();
+  assert.match(finishedCard, /fixture\/axis wins/);
+  assert.match(finishedCard, /Win-loss-draw record 1-0-1/);
   assert.match(await (await get("/leaderboard")).text(), /second/);
   assert.match(await (await get("/admin", admin)).text(), /fixture render failure/);
   assert.match(await (await get(`/fights/${undercard}`)).text(), /Fight postponed/);

@@ -13,11 +13,11 @@ try{var theme=localStorage.getItem("atl-theme");if(theme==="dark"||theme==="ligh
 :root{color-scheme:light dark}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
-body{margin:0;background:light-dark(#f6f1e8,#181411);color:light-dark(#2e211d,#f4e9d9);font:1rem/1.6 system-ui,sans-serif}
+body{margin:0;background:light-dark(#f4f4f3,#101010);color:light-dark(#151515,#f4f4f2);font:1rem/1.6 system-ui,sans-serif}
 main{max-width:38rem;margin:clamp(2rem,9vw,6rem) auto;padding:0 1.25rem}
-h1{font:700 2.8rem/1.05 "Palatino Linotype",Palatino,Georgia,serif;letter-spacing:-.045em}p{color:light-dark(#645348,#c3ad95)}.actions{display:flex;flex-wrap:wrap;gap:.75rem}
-button{border:0;border-radius:.65rem;background:light-dark(#923c2c,#efa681);color:light-dark(#fff9ef,#241713);padding:.75rem 1.1rem;font:inherit;font-weight:650;cursor:pointer}
-a{color:light-dark(#923c2c,#efa681)}a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+h1{font:400 3rem/1.05 Impact,"Arial Narrow",system-ui,sans-serif;letter-spacing:-.025em;text-transform:uppercase}p{color:light-dark(#555553,#b1b1ad)}.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+button{border:0;background:#dcb233;color:#151515;padding:.75rem 1.1rem;font:inherit;font-weight:750;cursor:pointer}
+a{color:light-dark(#765900,#e3bc42)}a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 </style></head><body><main><h1>ATL local demo</h1>
 <p>Use a sample account to explore fight cards, play-token betting, results, and league administration. Demo activity resets when the preview restarts.</p>
 <div class="actions">${accounts.map(([handle, role]) => `<form action="/api/account" method="post">

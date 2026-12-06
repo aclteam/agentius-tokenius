@@ -1,10 +1,12 @@
 import { notFound } from "next/navigation";
 import { LeagueShell, Status } from "@/app/components/league-shell";
+import { Faceoff } from "@/app/components/faceoff";
 import { MarketBadge } from "@/app/components/market-card";
 import { PredictionChart } from "@/app/components/prediction-chart";
 import { currentUser } from "@/lib/auth";
 import { database, DAY, type Fight, formatDate, now, publicFights } from "@/lib/league";
 import { formatVolume, marketHistory, percentage } from "@/lib/market";
+import { listModelRecords } from "@/lib/records";
 import { parseScenario } from "@/lib/scenario";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +24,7 @@ export default async function FightPage({ params, searchParams }: {
   if (!fight) notFound();
   const at = now();
   const end = Math.min(at, fight.starts_at);
-  const [plans, result, user, history] = await Promise.all([
+  const [plans, result, user, history, records] = await Promise.all([
     db.prepare(`SELECT p.axis,p.allies FROM plans p WHERE p.fight = ? AND p.published_at <= ?
       AND NOT EXISTS (SELECT 1 FROM settlements s WHERE s.fight = p.fight
         AND s.disposition = 'postponed' AND s.settled_at < p.published_at)`)
@@ -32,6 +34,7 @@ export default async function FightPage({ params, searchParams }: {
       : null,
     currentUser(),
     marketHistory(db, id, end),
+    listModelRecords(db, at),
   ]);
   const bet = user && await db.prepare(`SELECT b.side,b.stake,l.amount AS credit,l.kind
     FROM bets b LEFT JOIN ledger l ON l.entry_key = 'credit:' || b.id WHERE b.fight = ? AND b.user_id = ?`)
@@ -48,8 +51,9 @@ export default async function FightPage({ params, searchParams }: {
     <div className="fight-heading">
       <nav aria-label="Breadcrumb"><a href="/">Markets</a><span aria-hidden="true">/</span><a href={`/cards/${fight.card}`}>ATL {fight.card}</a></nav>
       <div><h1>{fight.title}</h1><MarketBadge status={status}/></div>
-      <p>{fight.axis_model} <span>vs</span> {fight.allies_model} <span>·</span> {fight.weight_class} <span>·</span> Premiere {formatDate(fight.starts_at)}</p>
+      <p>{fight.weight_class} <span>·</span> Premiere {formatDate(fight.starts_at)}</p>
     </div>
+    <div className="detail-faceoff"><Faceoff matchup={fight} records={records} large/></div>
     <Status message={message}/>
     {fight.disposition === "postponed" && <p className="league-status" role="status">Fight postponed. Stakes were refunded.
       {fight.rescheduled_to && <> <a className="text-link" href={`/fights/${fight.rescheduled_to}`}>Visit the rescheduled fight</a>.</>}
