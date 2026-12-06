@@ -1,0 +1,125 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "germany",
+  "title": "Crossroads advance via West Village and Bridge",
+  "summary": "Infantry and MGs take West Village, then push to the Bridge. Medium and heavy tanks, kept separate for speed, advance to the Bridge crossing. Anti-tank teams and the howitzer hold West Village and cover the crossing at defend stance. Squads fall back to GerRally if strength drops below 30-40 percent.",
+  "retreat_to": "GerRally",
+  "squads": [
+    {
+      "id": "tanks",
+      "name": "Armor",
+      "units": [
+        "GMed1",
+        "GMed2",
+        "GMed3",
+        "GHeavy1"
+      ],
+      "start_delay_s": 0,
+      "stance": "attack_anything",
+      "orders": [
+        {
+          "kind": "attack_move",
+          "to": "WestVillage"
+        },
+        {
+          "kind": "attack_move",
+          "to": "Bridge"
+        },
+        {
+          "kind": "hold"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "armor_retreat",
+          "when": {
+            "strength_below": 0.4
+          },
+          "do": {
+            "kind": "move",
+            "to": "GerRally"
+          }
+        }
+      ]
+    },
+    {
+      "id": "infantry",
+      "name": "Rifles and MGs",
+      "units": [
+        "GRifle1",
+        "GRifle2",
+        "GRifle3",
+        "GRifle4",
+        "GRifle5",
+        "GRifle6",
+        "GMg1",
+        "GMg2",
+        "GMg3"
+      ],
+      "start_delay_s": 0,
+      "stance": "attack_anything",
+      "orders": [
+        {
+          "kind": "attack_move",
+          "to": "WestVillage"
+        },
+        {
+          "kind": "attack_move",
+          "to": "Bridge"
+        },
+        {
+          "kind": "hold"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "inf_retreat",
+          "when": {
+            "strength_below": 0.3
+          },
+          "do": {
+            "kind": "move",
+            "to": "GerRally"
+          }
+        }
+      ]
+    },
+    {
+      "id": "antitank",
+      "name": "Anti-tank",
+      "units": [
+        "GAt1",
+        "GAt2"
+      ],
+      "start_delay_s": 5,
+      "stance": "defend",
+      "orders": [
+        {
+          "kind": "attack_move",
+          "to": "WestVillage"
+        },
+        {
+          "kind": "hold"
+        }
+      ]
+    },
+    {
+      "id": "artillery",
+      "name": "Howitzer",
+      "units": [
+        "GHow1"
+      ],
+      "start_delay_s": 0,
+      "stance": "defend",
+      "orders": [
+        {
+          "kind": "move",
+          "to": "WestVillage"
+        },
+        {
+          "kind": "hold"
+        }
+      ]
+    }
+  ]
+}

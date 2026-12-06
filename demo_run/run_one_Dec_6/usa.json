@@ -1,0 +1,157 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "usa",
+  "title": "Hold the Bridge",
+  "summary": "Concentrate armor, infantry, and anti-tank teams at the Bridge, with the howitzer firing from a protected eastern position. Defend rather than chase, and withdraw damaged squads to preserve surviving army value.",
+  "retreat_to": "UsaRally",
+  "waypoints": {
+    "EastGun": {
+      "x": 51,
+      "y": 32
+    }
+  },
+  "squads": [
+    {
+      "id": "Armor",
+      "name": "Armored bridge force",
+      "units": [
+        "UMed1",
+        "UMed2",
+        "UMed3",
+        "UHeavy1"
+      ],
+      "stance": "defend",
+      "orders": [
+        {
+          "kind": "attack_move",
+          "to": "Bridge",
+          "stance": "defend"
+        },
+        {
+          "kind": "hold",
+          "stance": "defend"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "ArmorWithdraw",
+          "when": {
+            "strength_below": 0.55
+          },
+          "do": {
+            "kind": "move",
+            "to": "UsaRally",
+            "stance": "defend"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Infantry",
+      "name": "Bridge infantry and machine guns",
+      "units": [
+        "URifle1",
+        "URifle2",
+        "URifle3",
+        "URifle4",
+        "URifle5",
+        "URifle6",
+        "URifle7",
+        "UMg1",
+        "UMg2",
+        "UMg3"
+      ],
+      "stance": "defend",
+      "orders": [
+        {
+          "kind": "attack_move",
+          "to": "Bridge",
+          "stance": "defend"
+        },
+        {
+          "kind": "hold",
+          "stance": "defend"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "InfantryWithdraw",
+          "when": {
+            "strength_below": 0.4
+          },
+          "do": {
+            "kind": "move",
+            "to": "UsaRally",
+            "stance": "defend"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AntiTank",
+      "name": "Anti-tank bridge defense",
+      "units": [
+        "UAt1",
+        "UAt2",
+        "UAt3"
+      ],
+      "stance": "defend",
+      "orders": [
+        {
+          "kind": "attack_move",
+          "to": "Bridge",
+          "stance": "defend"
+        },
+        {
+          "kind": "hold",
+          "stance": "defend"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "AntiTankWithdraw",
+          "when": {
+            "strength_below": 0.4
+          },
+          "do": {
+            "kind": "move",
+            "to": "UsaRally",
+            "stance": "defend"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Artillery",
+      "name": "Protected artillery support",
+      "units": [
+        "UHow1"
+      ],
+      "stance": "defend",
+      "orders": [
+        {
+          "kind": "move",
+          "to": "EastGun",
+          "stance": "defend"
+        },
+        {
+          "kind": "hold",
+          "stance": "defend"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "ArtilleryWithdraw",
+          "when": {
+            "strength_below": 0.55
+          },
+          "do": {
+            "kind": "move",
+            "to": "UsaRally",
+            "stance": "defend"
+          }
+        }
+      ]
+    }
+  ]
+}
