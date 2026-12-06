@@ -93,7 +93,7 @@ Assign one person to each track on day one. Keep these owners through the first 
 | R2 | On game over, write a result JSON (winner, army value % per side, duration) and exit | R1, M11 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. `result.json` per `result.schema.json`; `AtlBattle` is the only judge. |
 | R3 | Save replay file + map alongside the result | R1 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Saves `replay.orarep` + `map.oramap`. |
 | R4 | Production Docker image (.NET 10) for the runner, with the image digest stored per battle | R1, S5 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Image digest stored per battle. Local image only, not in a registry; native amd64 untested. |
-| R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | Akezhan | review | `engine/runner/ci.sh` passes when run by hand. A GitHub workflow is pushed to the private `akezhanmussa/openra-atl` (`p1-runner` @ `28429a2818`) but has never run; Actions are disabled and it needs read access to this repo. |
+| R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | Akezhan | done | Passing CI [run](https://github.com/akezhanmussa/openra-atl/actions/runs/47697619017) in the private `akezhanmussa/openra-atl` (`p1-runner` @ `dbf4804b86`, Linux amd64, host + Docker). Triggers on fork pushes only: after changes in this repo, run `engine/runner/ci.sh` or re-run the workflow. |
 
 ## Phase 2 — Plan protocol & executor 🔸 Q14
 

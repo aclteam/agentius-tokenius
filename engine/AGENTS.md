@@ -28,11 +28,11 @@ In the **Agentius Tokenius League (ATL)**, LLMs act as army generals in historic
 
 ### Engine fork (`../../openra-spike/` from this folder, next to the repo)
 
-One git repository with several worktrees, based on OpenRA `bleed` @ `b70cab2b43` (pinned; don't float). Remotes: `origin` is upstream OpenRA (never push ATL work there); `atl` is the private backup `akezhanmussa/openra-atl` (13 branches pushed 2026-12-06, Actions disabled). Push after new engine commits.
+One git repository with several worktrees, based on OpenRA `bleed` @ `b70cab2b43` (pinned; don't float). Remotes: `origin` is upstream OpenRA (never push ATL work there); `atl` is the private backup `akezhanmussa/openra-atl` (13 branches pushed 2026-12-06; Actions enabled for the determinism check). Push after new engine commits, but read the warning about upstream workflows in `runner/README.md` before pushing any branch other than `p1-runner`.
 
 | Worktree | Branch @ tip | Holds |
 |---|---|---|
-| `OpenRA-runner` | `p1-runner` @ `28429a2818` | Current runner, mod and executor; default engine for `runner/` scripts; unrun determinism workflow |
+| `OpenRA-runner` | `p1-runner` @ `dbf4804b86` | Current runner, mod and executor; default engine for `runner/` scripts; determinism workflow |
 | `OpenRA-release` | `atl-release` @ `c059326dbe` | Current release work, including ATL replay rendering fixes |
 | `OpenRA-mod`, `OpenRA-exec` | `p1-mod` @ `4740377d55`, `p1-exec` @ `9daa8947f5` | Mod/map/art (M, A; see `ATL-MOD-NOTES.md`) and executor (P6-P9) |
 | `OpenRA-int` | `spike-final` @ `3e86d04777` | Phase 0 result: headless, uncapped, seeded runs, ReplayDirector |
@@ -55,7 +55,7 @@ python3 -I run_battle.py examples/germany.json examples/usa.json \
 - Output: `result.json`, `replay.orarep`, `map.oramap`, `inputs/`, `engine.log`. Exit 0 ok, 1 battle failed, 2 bad plan or usage.
 - `--print-scenario --image atl-runner` prints the unit ids and named points plans must use. Only the `crossroads` map works. Its 50 s time limit is a placeholder, so pass `--time-limit`.
 - Use `runner/examples/` plans. The `plan-protocol/examples` plans use placeholder ids.
-- Determinism check: `./ci.sh` (build + host + Docker; `ATL_NO_DOCKER=1` for host only). It is run by hand.
+- Determinism check: `./ci.sh` (build + host + Docker; `ATL_NO_DOCKER=1` for host only). CI runs it on fork pushes to `p1-runner`; after changes in this repo, run it by hand.
 - Host builds need .NET 10:
   ```sh
   export DOTNET_ROOT=/opt/homebrew/opt/dotnet@10/libexec
@@ -68,13 +68,11 @@ python3 -I run_battle.py examples/germany.json examples/usa.json \
 |---|---|
 | Phase 0 spike (S1-S10) | done; GO accepted |
 | Mod and rules, map and art (M1-M12, A1-A5) | done; placeholder art |
-| Runner (R1-R4) | done; image is local only (no registry), native amd64 untested |
-| Determinism CI (R5) | **review**: `ci.sh` passes by hand; the GitHub workflow has never run |
+| Runner (R1-R4) | done; image is local only (no registry); native amd64 exercised by R5 CI |
+| Determinism CI (R5) | done for fork pushes to `p1-runner`; changes in this repo alone do not trigger it |
 | Plan protocol and executor (P1-P11) | done |
 | Harness to runner (L10) | **review**; runs saved claims whose approved rosters match the selected map. Live acceptance is pending |
 | Replay media (V1-V5) | **review**; live render, camera, telemetry, overlay and upload acceptance are pending |
-
-**Next for the fork:** enable the R5 workflow (steps in `runner/README.md`: add the `AT_DEPLOY_KEY` secret, enable Actions, disable upstream's `ci.yml`).
 
 ## Open decisions
 
