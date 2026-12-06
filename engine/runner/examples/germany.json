@@ -1,0 +1,34 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "germany",
+  "title": "Tanks over the main bridge, infantry follow",
+  "summary": "Armour leads across the main bridge, infantry follow, a flank group takes the north bridge. Broken armour falls back.",
+  "retreat_to": "GerRally",
+  "waypoints": { "WestBank": { "x": 34, "y": 32 }, "FireLine": { "x": 30, "y": 36 } },
+  "squads": [
+    {
+      "id": "armour",
+      "units": ["GHeavy1", "GMed1", "GMed2", "GMed3"],
+      "orders": [ { "kind": "attack_move", "to": "WestBank" }, { "kind": "attack_move", "to": "EastVillage" }, { "kind": "hunt" } ],
+      "triggers": [ { "id": "retreat40", "when": { "strength_below": 0.4 }, "do": { "kind": "move" } } ]
+    },
+    {
+      "id": "infantry",
+      "units": ["GRifle1", "GRifle2", "GRifle3", "GRifle4", "GMg1", "GAt1"],
+      "start_delay_s": 5,
+      "orders": [ { "kind": "attack_move", "to": "WestBank" }, { "kind": "attack_move", "to": "EastVillage" } ]
+    },
+    {
+      "id": "flank",
+      "units": ["GRifle5", "GRifle6", "GMg2", "GAt2"],
+      "orders": [ { "kind": "attack_move", "to": "NorthBridge" }, { "kind": "attack_move", "to": "EastVillage" } ],
+      "triggers": [ { "id": "contact", "when": { "enemy_spotted": { "radius": 8 } }, "do": { "kind": "hold", "stance": "defend" } } ]
+    },
+    {
+      "id": "support",
+      "units": ["GHow1", "GMg3"],
+      "stance": "defend",
+      "orders": [ { "kind": "move", "to": "FireLine" }, { "kind": "hold" } ]
+    }
+  ]
+}

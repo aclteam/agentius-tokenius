@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "atl-result/0",
+  "title": "ATL battle result",
+  "description": "Written to OUT/result.json by run_battle.py after a decided battle. File paths are relative to OUT. Everything except 'runner' and 'replay.sha256' is a pure function of (image or engine build, base map, time limit, plans, seed); replays embed timestamps, so compare them with replay.py, not by hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "winner", "draw", "reason", "duration", "sides", "seed", "sync_hash", "map", "replay", "runner"],
+  "properties": {
+    "schema": { "const": "atl-result/0" },
+    "winner": { "type": ["string", "null"], "description": "Side id; null exactly when draw is true." },
+    "draw": { "type": "boolean" },
+    "reason": { "enum": ["annihilation", "mutual_annihilation", "time_limit", "time_limit_tiebreak_value", "time_limit_draw"] },
+    "duration": {
+      "type": "object", "additionalProperties": false, "required": ["ticks", "seconds", "time_limit_ticks"],
+      "properties": {
+        "ticks": { "type": "integer", "minimum": 0 },
+        "seconds": { "type": "number", "minimum": 0, "description": "Game time (25 ticks per second), not wall clock." },
+        "time_limit_ticks": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "sides": {
+      "type": "object", "minProperties": 2, "maxProperties": 2,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["start_value", "remaining_value", "remaining_permille", "remaining_pct", "plan_file", "plan_sha256"],
+        "properties": {
+          "start_value": { "type": "integer", "minimum": 0 },
+          "remaining_value": { "type": "integer", "minimum": 0 },
+          "remaining_permille": { "type": "integer", "minimum": 0, "maximum": 1000 },
+          "remaining_pct": { "type": "number", "minimum": 0, "maximum": 100, "description": "Army value % left (permille / 10)." },
+          "plan_file": { "type": "string" },
+          "plan_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the canonical plan JSON." }
+        }
+      }
+    },
+    "seed": { "type": "integer" },
+    "sync_hash": { "type": "integer", "description": "Engine world sync hash on the deciding tick." },
+    "map": {
+      "type": "object", "additionalProperties": false, "required": ["base", "file", "uid", "sha256"],
+      "properties": {
+        "base": { "type": "string" },
+        "file": { "type": "string", "description": "The exact battle map the engine ran (needed to play the replay)." },
+        "uid": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "replay": {
+      "type": "object", "additionalProperties": false, "required": ["file", "sha256", "final_tick"],
+      "properties": {
+        "file": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "final_tick": { "type": "integer" }
+      }
+    },
+    "runner": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mode", "image_digest", "image_ref", "platform", "engine_commit", "wall_seconds"],
+      "properties": {
+        "mode": { "enum": ["docker", "host"] },
+        "image_digest": { "type": ["string", "null"], "description": "docker image ID (sha256:...) that ran the battle; null on host." },
+        "image_ref": { "type": ["string", "null"] },
+        "platform": { "type": "string" },
+        "engine_commit": { "type": "string" },
+        "wall_seconds": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

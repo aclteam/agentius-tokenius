@@ -82,3 +82,21 @@ Repeat `--unit` for the unit types used by both sides and `--zone` for their
 deployment zones. The same generator is available as
 `harness.capabilities.build_capabilities`. Pass its output as `capabilities`
 to `harness.prompt.build_plan_prompt`.
+
+## Proposing and generating plans
+
+1. Call `harness.selection.propose_scenario` with an evaluator model, a
+   faction-to-unit points catalog, deployment zones for each side, and a
+   per-side points budget. It returns a scenario draft with checked rosters.
+2. Have a reviewer check the map and both armies. Call `approve_scenario`
+   with the approved scenario and reviewer name to record the decision.
+3. Call `harness.planning.generate_plans` with that approval, the capabilities
+   text, one registry model name per side, and the P4 scenario context from
+   the match setup. The context must use the same scenario ID and rosters and
+   include the engine's unit IDs and named points. The function publishes both
+   validated plans together as JSON keyed by `axis` and `allies`.
+
+Supply an invalid-plan notifier when calling `generate_plans`. For Telegram,
+use `harness.telegram.TelegramNotifier` with the bot token and destination chat
+ID from your runtime configuration. A rejected plan triggers one notification
+attempt and stops planning. No plan pair is published for that attempt.

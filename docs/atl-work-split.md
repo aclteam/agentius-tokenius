@@ -89,11 +89,11 @@ Assign one person to each track on day one. Keep these owners through the first 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| R1 | Battle entry point: load map + 2 plans + seed, start with no lobby | S10 | Akezhan | todo | |
-| R2 | On game over, write a result JSON (winner, army value % per side, duration) and exit | R1, M11 | Akezhan | todo | |
-| R3 | Save replay file + map alongside the result | R1 | Akezhan | todo | |
-| R4 | Production Docker image (.NET 10) for the runner, with the image digest stored per battle | R1, S5 | Akezhan | todo | |
-| R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | Akezhan | todo | |
+| R1 | Battle entry point: load map + 2 plans + seed, start with no lobby | S10 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Map + 2 plans + seed, no lobby. |
+| R2 | On game over, write a result JSON (winner, army value % per side, duration) and exit | R1, M11 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. `result.json` per `result.schema.json`; `AtlBattle` is the only judge. |
+| R3 | Save replay file + map alongside the result | R1 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Saves `replay.orarep` + `map.oramap`. |
+| R4 | Production Docker image (.NET 10) for the runner, with the image digest stored per battle | R1, S5 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Image digest stored per battle. Local image only, not in a registry; native amd64 untested. |
+| R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | Akezhan | review | `engine/runner/ci.sh` runs the determinism check by hand. Not running as CI: the fork has no remote. |
 
 ## Phase 2 — Plan protocol & executor 🔸 Q14
 
@@ -107,9 +107,9 @@ Assign one person to each track on day one. Keep these owners through the first 
 | P6 | `executor.lua`: squads + move/attack/hold orders | P5, S6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
 | P7 | `executor.lua`: squad regroup / leash logic (no formations in OpenRA) | P6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
 | P8 | `executor.lua`: trigger engine evaluating conditions each tick | P6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
-| P9 | Fog-honest condition primitives (only what the side can see) | P8, M12 | Akezhan | todo | |
+| P9 | Fog-honest condition primitives (only what the side can see) | P8, M12 | Akezhan | done | fork `p1-exec` @ `9daa8947f5` (local); `engine/executor`. Trigger conditions respect fog; the `hunt` order does not (Q34). |
 | P10 | Lua determinism lint (no `pairs` over actors, no unsynced randomness) | P6 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
-| P11 | End-to-end: example plans run in the runner and produce a replay | P8, R2 | Akezhan | todo | |
+| P11 | End-to-end: example plans run in the runner and produce a replay | P8, R2 | Akezhan | done | `engine/runner/examples` run to result + replay. The `plan-protocol` example plans use placeholder IDs and were not run. |
 
 ## Phase 3 — LLM pipeline (Python harness)
 
@@ -120,10 +120,10 @@ Assign one person to each track on day one. Keep these owners through the first 
 | L3 | Prompt builder: rules + capabilities + full info (map, both armies, enemy positions) | L1, L2, P2 for acceptance | Shamil | in progress | The prompt builder uses supplied rules and capabilities and includes both armies and their starting zones. Tests use the L2 fixture for both sides (`d70b804`). F1 integration is deferred pending the engine decision. |
 | L4 | LLM client with model registry and weight classes (frontier / lightweight) | – | Shamil | done | One-shot OpenRouter client and explicit model registry for both weight classes. Mocked client tests passed. [Commit `53be755`](https://github.com/akezhanmussa/agentius-tokenius/commit/53be755) |
 | L5 | Cost tracking + hard stop at $10/month | L4 | Shamil | done | Shared SQLite ledger reserves against the $10 UTC monthly cap and settles reported costs. Automated tests cover blocking, persistence, and missing billing data. A live OpenRouter billing check for L4 and L5 is deferred. [Commit `8bafcac`](https://github.com/akezhanmussa/agentius-tokenius/commit/8bafcac) |
-| L6 | Plan generation: one call per side → validator → store the plan | L3, L4, P4 | Shamil | todo | |
-| L7 | Failure flow: invalid plan → notify the team (Slack/Telegram/email), no auto-repair | L6 for integration | Shamil | in progress | The handler calls a supplied notifier once and aborts the attempt. Tests cover delivery and notifier failure (`d70b804`). Wiring to L6 and a team notification channel is pending. |
-| L8 | Evaluator LLM: propose balanced armies for a historical matchup using point values | L4, M10 | Shamil | todo | |
-| L9 | Human sign-off step for each scenario (armies + map) before planning opens | L8 | Shamil | todo | |
+| L6 | Plan generation: one call per side → validator → store the plan | L3, L4, P4 | Shamil | review | One call per side on the success path, with P4 validation and publication of both plans together. Tested with mock completions. |
+| L7 | Failure flow: invalid plan → notify the team (Slack/Telegram/email), no auto-repair | L6 for integration | Shamil | review | L6 calls the notifier once and aborts a rejected attempt. The Telegram adapter is tested with mock delivery. Live group delivery is pending configuration. |
+| L8 | Evaluator LLM: propose balanced armies for a historical matchup using point values | L4, M10 | Shamil | review | Proposes rosters from a supplied points catalog and checks factions, deployment zones, point budgets, and point difference. Tested with mock completions. |
+| L9 | Human sign-off step for each scenario (armies + map) before planning opens | L8 | Shamil | review | Planning requires reviewer approval tied to the exact scenario. A change to the map or rosters requires fresh approval. |
 | L10 | Battle job: validated plans → runner → result + replay stored | L6, R4 | Shamil | todo | |
 
 ## Phase 4 — Replays & media 🔸 Q35
