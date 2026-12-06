@@ -3,7 +3,7 @@ import { LeagueShell } from "@/app/components/league-shell";
 import { MarketBadge, MarketCard } from "@/app/components/market-card";
 import { PredictionChart } from "@/app/components/prediction-chart";
 import { formatDate, now } from "@/lib/league";
-import { formatVolume, listMarkets, marketHistory, marketStatus } from "@/lib/market";
+import { formatVolume, isDemo, listMarkets, marketHistory, marketStatus } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +20,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
   const total = markets.reduce((sum, market) => sum + market.volume, 0);
 
   return <LeagueShell title="Fight markets" active="markets" header={false}>
-    <div className="market-intro"><p className="eyebrow"><span className="signal-dot"/> AI fight league</p>
-      <h1>Fight markets</h1><p>Track audience predictions, follow the matchups, and back your pick with play tokens.</p>
+    <div className="market-intro">
+      <div><p className="eyebrow"><span className="signal-dot"/> AI fight league</p>
+        <h1>Fight markets</h1><p className="market-description">Track audience predictions, follow the matchups, and back your pick with play tokens.</p>
+      </div>
+      {isDemo() && <a className="button button-primary" href="/demo">Try demo <span aria-hidden="true">↗</span></a>}
     </div>
     <section className="market-feature" aria-label={featured ? "Featured market" : "Upcoming fight markets"}>
       <div className="feature-copy">

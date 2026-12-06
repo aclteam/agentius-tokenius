@@ -27,10 +27,10 @@
 .page-heading h1, .fight-heading h1 { font-size: clamp(2.2rem, 6vw, 4.1rem); overflow-wrap: anywhere; }
 .page-heading .eyebrow { margin-bottom: 10px; }
 .page-subtitle { margin-bottom: 22px; color: var(--muted); }
-.market-intro { margin-bottom: 25px; }
+.market-intro { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 14px 20px; margin-bottom: 25px; }
 .market-intro .eyebrow { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 9px; }
 .signal-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--axis); }
-.market-intro > p:last-child { margin-top: 12px; color: var(--muted); font-size: 1.02rem; }
+.market-description { margin-top: 12px; color: var(--muted); font-size: 1.02rem; }
 .market-feature { display: grid; grid-template-columns: minmax(0,.83fr) minmax(0,1.17fr); gap: 24px; align-items: center;
   background: radial-gradient(ellipse at 10% 20%, var(--feature-glow), transparent 60%), var(--feature);
   border: 1px solid var(--line); border-radius: 22px; padding: clamp(15px, 2.5vw, 28px); box-shadow: var(--shadow); }
