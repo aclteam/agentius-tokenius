@@ -130,8 +130,8 @@ Assign one person to each track on day one. Keep these owners through the first 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| V1 | Replay → MP4 render in Docker (Xvfb + ffmpeg) | R3, S9 | Shamil | todo | |
-| V2 | Auto-camera: follow the biggest engagement | V1 | Shamil | todo | |
+| V1 | Replay → MP4 render in Docker (Xvfb + ffmpeg) | R3, S9 | Shamil | in progress | `engine/render/` adds a capture image and wraps R3 artifact playback. A live smoke test needs a graphical ATL image with the S9 patch and a real replay. |
+| V2 | Auto-camera: follow the biggest engagement | V1 | Shamil | in progress | The wrapper forwards the camera setting to the fork's ReplayDirector. Verify the setting and camera behavior with the matching S9 build. |
 | V3 | Event log from the battle (kills, squad strength, zone control) → JSON | R1 | Shamil | todo | |
 | V4 | Overlay on the video: names of the two models, army value bars, timer | V1, V3 | Shamil | in progress | ASS overlay generator tested with strength samples and runner result data. Engine telemetry and a rendered replay are needed for acceptance. |
 | V5 | Upload the rendered video to storage / video host | V1 | Shamil | review | MP4 upload adapter for presigned HTTPS PUT URLs tested with mocked transport. A private storage destination and rendered replay are needed for live verification. |
