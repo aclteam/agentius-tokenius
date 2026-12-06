@@ -72,6 +72,17 @@ python3 -I check_determinism.py --image atl-runner [--seed N] [--time-limit S] [
 **This is not running as CI.** The engine fork has no remote, so nothing runs automatically. `hooks/pre-push` is a
 sample that is not installed, and it only sees changes in this repo, not in the fork.
 
+A GitHub workflow is committed locally on `p1-runner` (`28429a2818`, `.github/workflows/atl-determinism.yml`) and has
+never run on GitHub. To turn it on:
+
+1. `gh auth login`, create a **private standalone** repo (not a fork), and keep Actions disabled for the first push.
+2. Push the branches, then enable Actions and disable upstream's `ci.yml` ("Continuous Integration"): it runs on every
+   push and includes a Windows job.
+3. This repo is private, so the workflow needs read access: add a read-only deploy key to it and store the private half
+   in the fork repo as the secret `AT_DEPLOY_KEY`. Until then the workflow fails without running the check.
+
+Harness integration (L10): [`HANDOVER-L10.md`](HANDOVER-L10.md).
+
 ## Not decided here (placeholders kept)
 
 * Q14 stack, Q15 battle scale (rosters, budgets, time limit, map size, named points), Q35 replay format, Q36 art.
