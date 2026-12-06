@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "id": "normandy-training-fixture",
+  "map_id": "normandy-training-map",
+  "time_limit_s": 900,
+  "historical_context": "Fictional engagement inspired by the Normandy campaign in 1944.",
+  "armies": {
+    "axis": {
+      "faction_id": "germany",
+      "units": [
+        {"unit_id": "grenadier_squad", "count": 2, "start_zone": "zone:north_woods"}
+      ]
+    },
+    "allies": {
+      "faction_id": "usa",
+      "units": [
+        {"unit_id": "rifle_squad", "count": 2, "start_zone": "zone:south_fields"}
+      ]
+    }
+  }
+}

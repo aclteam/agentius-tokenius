@@ -116,12 +116,12 @@ Assign one person to each track on day one. Keep these owners through the first 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
 | L1 | Capabilities doc generator: unit stats from YAML + map zones → text for the prompt | M8, A2 | Shamil | todo | |
-| L2 | Scenario file format: armies, map, time limit, historical context | – | Shamil | todo | |
-| L3 | Prompt builder: rules + capabilities + full info (map, both armies, enemy positions) | F1 to start; L1, L2, P2 for acceptance | Shamil | todo | |
-| L4 | LLM client with model registry and weight classes (frontier / lightweight) | – | Shamil | todo | |
-| L5 | Cost tracking + hard stop at $10/month | L4 | Shamil | todo | |
+| L2 | Scenario file format: armies, map, time limit, historical context | – | Shamil | review | Version 1 JSON loader and example fixture with placeholder engine asset IDs ([`8bafcac`](https://github.com/akezhanmussa/agentius-tokenius/commit/8bafcac)). Seven automated loader tests passed (`d70b804`). |
+| L3 | Prompt builder: rules + capabilities + full info (map, both armies, enemy positions) | L1, L2, P2 for acceptance | Shamil | in progress | The prompt builder uses supplied rules and capabilities and includes both armies and their starting zones. Tests use the L2 fixture for both sides (`d70b804`). F1 integration is deferred pending the engine decision. |
+| L4 | LLM client with model registry and weight classes (frontier / lightweight) | – | Shamil | review | One-shot OpenRouter client and explicit model registry for both weight classes. Mocked client tests passed. [Commit `53be755`](https://github.com/akezhanmussa/agentius-tokenius/commit/53be755) |
+| L5 | Cost tracking + hard stop at $10/month | L4 | Shamil | review | Shared SQLite ledger reserves against the $10 UTC monthly cap and settles reported costs. Automated tests cover blocking, persistence, and missing billing data. A live OpenRouter billing check for L4 and L5 is deferred. [Commit `8bafcac`](https://github.com/akezhanmussa/agentius-tokenius/commit/8bafcac) |
 | L6 | Plan generation: one call per side → validator → store the plan | L3, L4, P4 | Shamil | todo | |
-| L7 | Failure flow: invalid plan → notify the team (Slack/Telegram/email), no auto-repair | L6 | Shamil | todo | |
+| L7 | Failure flow: invalid plan → notify the team (Slack/Telegram/email), no auto-repair | L6 for integration | Shamil | in progress | The handler calls a supplied notifier once and aborts the attempt. Tests cover delivery and notifier failure (`d70b804`). Wiring to L6 and a team notification channel is pending. |
 | L8 | Evaluator LLM: propose balanced armies for a historical matchup using point values | L4, M10 | Shamil | todo | |
 | L9 | Human sign-off step for each scenario (armies + map) before planning opens | L8 | Shamil | todo | |
 | L10 | Battle job: validated plans → runner → result + replay stored | L6, R4 | Shamil | todo | |
