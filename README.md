@@ -100,3 +100,28 @@ Supply an invalid-plan notifier when calling `generate_plans`. For Telegram,
 use `harness.telegram.TelegramNotifier` with the bot token and destination chat
 ID from your runtime configuration. A rejected plan triggers one notification
 attempt and stops planning. No plan pair is published for that attempt.
+
+## Preparing replay media
+
+After rendering the replay at normal speed from tick zero, use the runner's
+`result.json`, a JSON object mapping side IDs to model display names, and
+timed army strengths to generate the overlay:
+
+```sh
+python -m harness.replay_overlay result.json strengths.json models.json overlay.ass
+ffmpeg -i rendered.mp4 -vf ass=overlay.ass -c:v libx264 -c:a copy replay.mp4
+```
+
+The strength input uses `{"schema":"atl-strength/1","samples":[...]}`. Each
+sample contains `tick` and `remaining_permille`, a mapping from both result
+side IDs to integers in 0–1000. Include tick zero and the deciding tick, in
+increasing order. The deciding sample must match the runner result. The
+overlay holds each sample until the next and counts down at 25 ticks per
+second. The current runner only writes final strength. An engine telemetry
+producer is still needed for the full timeline.
+
+To stage a rendered MP4, set `ATL_REPLAY_UPLOAD_URL` to a provider-generated
+presigned HTTPS PUT URL for a private object, signed for `video/mp4` if the
+provider requires a signed content type. Run
+`python -m harness.replay_upload replay.mp4`. Use a private destination and
+keep the upload URL out of Git and public replay metadata.
