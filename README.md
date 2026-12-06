@@ -65,3 +65,20 @@ same unit type starts in multiple zones.
 The loader validates the file structure. Map, faction, unit and zone IDs
 need to be resolved against the engine assets before a match runs. The example's
 asset IDs are placeholders for harness development.
+
+## Generating capabilities for planning
+
+Export the chosen units and their weapons from the ATL OpenRA mod using the
+utility's `--resolved-rules` and `--resolved-weapons` commands. Pass the target
+map to both commands so the exports include its rule overrides. Collect the
+named actor blocks in one MiniYaml file and the named weapon blocks in another.
+Use the unpacked `map.yaml` and map each scenario zone ID to its actor marker.
+
+```sh
+python -m harness.capabilities --actors actors.yaml --weapons weapons.yaml --map map.yaml --unit UNIT_ID --zone zone:DEPLOYMENT=MAP_ACTOR_ID
+```
+
+Repeat `--unit` for the unit types used by both sides and `--zone` for their
+deployment zones. The same generator is available as
+`harness.capabilities.build_capabilities`. Pass its output as `capabilities`
+to `harness.prompt.build_plan_prompt`.
