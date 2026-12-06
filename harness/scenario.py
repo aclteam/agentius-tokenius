@@ -83,24 +83,29 @@ def _unique_keys(pairs):
     return result
 
 
+def parse_scenario(data: object) -> Scenario:
+    """Validate decoded version 1 scenario data."""
+    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
+        raise ScenarioError("Expected scenario version 1")
+    data = _object(data, "scenario", {
+        "version", "id", "map_id", "time_limit_s", "historical_context", "armies"
+    })
+    armies = _object(data["armies"], "armies", {"axis", "allies"})
+    return Scenario(
+        scenario_id=_text(data["id"], "id"),
+        map_id=_text(data["map_id"], "map_id"),
+        time_limit_s=_positive_integer(data["time_limit_s"], "time_limit_s"),
+        historical_context=_text(data["historical_context"], "historical_context"),
+        axis=_army(armies["axis"], "armies.axis"),
+        allies=_army(armies["allies"], "armies.allies"),
+    )
+
+
 def load_scenario(path: str | Path) -> Scenario:
     """Load scenario data. Map and unit references are resolved by their consumers."""
     path = Path(path)
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"), object_pairs_hook=_unique_keys)
-        if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
-            raise ScenarioError("Expected scenario version 1")
-        data = _object(data, "scenario", {
-            "version", "id", "map_id", "time_limit_s", "historical_context", "armies"
-        })
-        armies = _object(data["armies"], "armies", {"axis", "allies"})
-        return Scenario(
-            scenario_id=_text(data["id"], "id"),
-            map_id=_text(data["map_id"], "map_id"),
-            time_limit_s=_positive_integer(data["time_limit_s"], "time_limit_s"),
-            historical_context=_text(data["historical_context"], "historical_context"),
-            axis=_army(armies["axis"], "armies.axis"),
-            allies=_army(armies["allies"], "armies.allies"),
-        )
+        return parse_scenario(data)
     except (UnicodeError, json.JSONDecodeError, ScenarioError) as error:
         raise ScenarioError(f"{path}: {error}") from error
