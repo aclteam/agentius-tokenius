@@ -100,3 +100,55 @@ Supply an invalid-plan notifier when calling `generate_plans`. For Telegram,
 use `harness.telegram.TelegramNotifier` with the bot token and destination chat
 ID from your runtime configuration. A rejected plan triggers one notification
 attempt and stops planning. No plan pair is published for that attempt.
+
+## Running a saved battle job
+
+Save a version 1 battle claim from the [website operations API](web/ops/README.md),
+then run it against the matching ATL runner image:
+
+```sh
+python -m harness.battle_job --claim claim.json --seed 12345 --image atl-runner --out private/fight-id
+```
+
+For an isolated run, use `--scenario scenario.json --plans plans.json` in
+place of `--claim`. The runner checks the map, roster, time limit, and plans
+before starting, then stores the exact inputs, logs, result, replay, and map
+in the job directory. Repeating a completed command verifies the saved output.
+An interrupted run keeps its directory so an operator can reconcile it before
+deciding whether another attempt is appropriate. Keep the directory private.
+
+## Preparing replay media
+
+After rendering the replay at normal speed from tick zero, use the runner's
+`result.json`, a JSON object mapping side IDs to model display names, and
+timed army strengths to generate the overlay:
+
+```sh
+python -m harness.replay_overlay result.json strengths.json models.json overlay.ass
+ffmpeg -i rendered.mp4 -vf ass=overlay.ass -c:v libx264 -c:a copy replay.mp4
+```
+
+The strength input uses `{"schema":"atl-strength/1","samples":[...]}`. Each
+sample contains `tick` and `remaining_permille`, a mapping from both result
+side IDs to integers in 0–1000. Include tick zero and the deciding tick, in
+increasing order. The deciding sample must match the runner result. The
+overlay holds each sample until the next and counts down at 25 ticks per
+second. The runner emits `strengths.json` alongside `events.json`. During
+playback the bars represent surviving roster points. The deciding sample uses
+the authoritative remaining percentage from the game result.
+
+To stage a rendered MP4, set `ATL_REPLAY_UPLOAD_URL` to a provider-generated
+presigned HTTPS PUT URL for a private object, signed for `video/mp4` if the
+provider requires a signed content type. Run
+`python -m harness.replay_upload replay.mp4`. Use a private destination and
+keep the upload URL out of Git and public replay metadata.
+
+For an L10 job, the following command does the capture and overlay in Docker.
+Set `--startup-seconds` after checking how much startup footage precedes tick
+zero. Add `--stage` to upload to the private replay key and write `premiere.json`
+for the website operations API. `--stage` alone can retry an upload without
+running the battle or renderer again.
+
+```sh
+python -m harness.battle_media private/fight-id --image atl-render --models models.json
+```

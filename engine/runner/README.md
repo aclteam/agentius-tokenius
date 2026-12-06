@@ -3,7 +3,7 @@
 Map + 2 plans + seed in, `result.json` + replay + battle map out. No lobby, no LLM calls.
 
 This folder holds only our wrapper scripts and data. The engine, mod, plan executor and Dockerfile live in the local
-OpenRA fork (branch `p1-runner`, worktree `openra-spike/OpenRA-runner`; not pushed anywhere).
+OpenRA fork (branch `p1-runner`, worktree `openra-spike/OpenRA-runner`; backed up to the private `akezhanmussa/openra-atl`).
 
 ## Run a battle
 
@@ -46,6 +46,11 @@ Unit ids are `G`/`U` + `Rifle|Mg|At|Med|Heavy|How` + number. Examples: `examples
 | `map.oramap` | the exact map that ran: terrain, both armies, compiled plans, executor. Needed to play the replay |
 | `inputs/` | the two plan files and the scenario context |
 | `engine.log` | engine stdout, including executor trigger lines |
+| `events.json` | change-only telemetry for destroyed roster units, squad health, and occupancy control within areas referenced by `area_taken` plan triggers |
+| `strengths.json` | timed surviving point values in permille for replay overlays, ending at the authoritative result |
+
+If telemetry extraction fails, the official result and replay are still saved.
+Inspect `telemetry-error.json` and `engine.log` before preparing the video.
 
 To play a replay elsewhere, put `map.oramap` in `<support dir>/maps/atl/{DEV_VERSION}/` (literal braces) first.
 
@@ -69,8 +74,19 @@ for as long as a battle must stay re-runnable; rebuilding the same commit does n
 python3 -I check_determinism.py --image atl-runner [--seed N] [--time-limit S] [PLAN_A PLAN_B]
 ```
 
-**This is not running as CI.** The engine fork has no remote, so nothing runs automatically. `hooks/pre-push` is a
+**This is not running as CI.** Actions are disabled in the private fork repo, so nothing runs automatically. `hooks/pre-push` is a
 sample that is not installed, and it only sees changes in this repo, not in the fork.
+
+A GitHub workflow is committed on `p1-runner` (`28429a2818`, `.github/workflows/atl-determinism.yml`) and has
+never run on GitHub. To turn it on:
+
+1. Done: the private standalone repo exists and the branches are pushed.
+2. Enable Actions and disable upstream's `ci.yml` ("Continuous Integration"): it runs on every
+   push and includes a Windows job.
+3. This repo is private, so the workflow needs read access: add a read-only deploy key to it and store the private half
+   in the fork repo as the secret `AT_DEPLOY_KEY`. Until then the workflow fails without running the check.
+
+Harness integration (L10): [`HANDOVER-L10.md`](HANDOVER-L10.md).
 
 ## Not decided here (placeholders kept)
 

@@ -55,6 +55,13 @@ def compare(a, b, label):
         check(fa.read() == fb.read(), label + ": byte-identical battle map")
     la, lb = game_lines(out_a), game_lines(out_b)
     check(la == lb and len(la) > 10, "%s: identical game log (%d vs %d lines)" % (label, len(la), len(lb)))
+    for filename in ("events.json", "strengths.json"):
+        paths = [os.path.join(out, filename) for out in (out_a, out_b)]
+        identical = False
+        if all(os.path.isfile(path) for path in paths):
+            with open(paths[0], "rb") as fa, open(paths[1], "rb") as fb:
+                identical = fa.read() == fb.read()
+        check(identical, f"{label}: identical {filename} telemetry")
     d = replaylib.diff(os.path.join(out_a, "replay.orarep"), os.path.join(out_b, "replay.orarep"))
     check(d["identical"], "%s: replay frames 1..%d, %d sync packets, %d differing" % (label, d["frames"], d["sync_packets"], d["differing"]))
 

@@ -40,7 +40,7 @@ Goal: prove headless runs, deterministic replays, and a scripted plan executing 
 | S7 | Add one trigger to the S6 script: squad below 40% strength retreats | S6 | Akezhan | done | PASS (log-verified; human visual check pending). Data-driven trigger `{when:{strength_below:0.40}, do:{kind:'move',to:'Rally'}}` (1:1 with JSON); alpha broke at 0.38 → retreated → held at Rally in 2 GUI runs. No branch — `openra-spike/S7/src/s7-retreat.lua`. Notes: `openra-spike/S7-notes.md` |
 | S8 | Run the S7 fixture twice with the same seed in Docker. Verify the trigger fires, compare results and sync hashes, and measure >2× real-time speed | S4, S5, S7 | Akezhan | done | PASS 5/5. Image `openra-headless:int` from `spike-integration` @ `e78ad85be6` (`Launch.Seed` + deterministic game-over exit), `--network none`: Seed=12345 ×2 Docker + host → tick 2553, hash 587868520, 36 `[S7]` lines identical, 0/851 replay frames differ; Seed=999 differs; host == Docker; 31–39× in Docker, ~8.5 s/battle. Notes: `openra-spike/S8-notes.md`, `INT-notes.md` |
 | S9 | Prototype MP4 rendering with a known-good replay, then render the S8 replay | S8 for acceptance | Akezhan | done | PASS. `ReplayDirector` auto-camera + `docker-render/` (Xvfb + Mesa + ffmpeg) on branch `spike-final` @ `3e86d04777` (local only). S8 seed-12345 replay → 720p MP4, 851/851 frames, no desync, `[S7]` lines identical, retreat on screen at 00:50 (agent-checked frames; human viewing pending); 7.3 MB in 35 s. Notes: `openra-spike/S9-notes.md`, `S9-acceptance-notes.md` |
-| S10 | Spike write-up: pass/fail on each criterion + go/no-go on OpenRA | S5, S7, S8, S9 | Akezhan | in review | **Recommendation: GO on OpenRA** — all 3 exit criteria PASS; pending Akezhan's confirmation (watch the S9 MP4 / S7 run, push `spike-final` @ `3e86d04777` to a team fork). Write-up: [`engine-research/spike-writeup.md`](engine-research/spike-writeup.md) |
+| S10 | Spike write-up: pass/fail on each criterion + go/no-go on OpenRA | S5, S7, S8, S9 | Akezhan | done | **Recommendation: GO on OpenRA** — all 3 exit criteria PASS; GO accepted by Akezhan on 2026-12-06. `spike-final` is pushed to the private `akezhanmussa/openra-atl`. Write-up: [`engine-research/spike-writeup.md`](engine-research/spike-writeup.md) |
 
 ### Running Phase 0 with three people
 
@@ -93,7 +93,7 @@ Assign one person to each track on day one. Keep these owners through the first 
 | R2 | On game over, write a result JSON (winner, army value % per side, duration) and exit | R1, M11 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. `result.json` per `result.schema.json`; `AtlBattle` is the only judge. |
 | R3 | Save replay file + map alongside the result | R1 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Saves `replay.orarep` + `map.oramap`. |
 | R4 | Production Docker image (.NET 10) for the runner, with the image digest stored per battle | R1, S5 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Image digest stored per battle. Local image only, not in a registry; native amd64 untested. |
-| R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | Akezhan | review | `engine/runner/ci.sh` runs the determinism check by hand. Not running as CI: the fork has no remote. |
+| R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | Akezhan | review | `engine/runner/ci.sh` passes when run by hand. A GitHub workflow is pushed to the private `akezhanmussa/openra-atl` (`p1-runner` @ `28429a2818`) but has never run; Actions are disabled and it needs read access to this repo. |
 
 ## Phase 2 — Plan protocol & executor 🔸 Q14
 
@@ -117,24 +117,24 @@ Assign one person to each track on day one. Keep these owners through the first 
 |---|---|---|---|---|---|
 | L1 | Capabilities doc generator: unit stats from YAML + map zones → text for the prompt | M8, A2 | Shamil | review | The generator reads resolved OpenRA actor and weapon rules and map markers. CLI and L3 prompt integration tests passed with representative fixtures. Verification against the M8 and A2 assets on `p1-mod` is pending. |
 | L2 | Scenario file format: armies, map, time limit, historical context | – | Shamil | done | Version 1 JSON loader and example fixture with placeholder engine asset IDs ([`8bafcac`](https://github.com/akezhanmussa/agentius-tokenius/commit/8bafcac)). Seven automated loader tests passed (`d70b804`). |
-| L3 | Prompt builder: rules + capabilities + full info (map, both armies, enemy positions) | L1, L2, P2 for acceptance | Shamil | in progress | The prompt builder uses supplied rules and capabilities and includes both armies and their starting zones. Tests use the L2 fixture for both sides (`d70b804`). F1 integration is deferred pending the engine decision. |
+| L3 | Prompt builder: rules + capabilities + full info (map, both armies, enemy positions) | L1, L2, P2 for acceptance | Shamil | review | L6 uses the prompt builder with the plan schema, scenario context, capabilities, and both armies' starting zones. Fixture tests passed. Verify both plans with a real ATL scenario and capabilities generated from its map and unit rules. |
 | L4 | LLM client with model registry and weight classes (frontier / lightweight) | – | Shamil | done | One-shot OpenRouter client and explicit model registry for both weight classes. Mocked client tests passed. [Commit `53be755`](https://github.com/akezhanmussa/agentius-tokenius/commit/53be755) |
 | L5 | Cost tracking + hard stop at $10/month | L4 | Shamil | done | Shared SQLite ledger reserves against the $10 UTC monthly cap and settles reported costs. Automated tests cover blocking, persistence, and missing billing data. A live OpenRouter billing check for L4 and L5 is deferred. [Commit `8bafcac`](https://github.com/akezhanmussa/agentius-tokenius/commit/8bafcac) |
 | L6 | Plan generation: one call per side → validator → store the plan | L3, L4, P4 | Shamil | review | One call per side on the success path, with P4 validation and publication of both plans together. Tested with mock completions. |
 | L7 | Failure flow: invalid plan → notify the team (Slack/Telegram/email), no auto-repair | L6 for integration | Shamil | review | L6 calls the notifier once and aborts a rejected attempt. The Telegram adapter is tested with mock delivery. Live group delivery is pending configuration. |
 | L8 | Evaluator LLM: propose balanced armies for a historical matchup using point values | L4, M10 | Shamil | review | Proposes rosters from a supplied points catalog and checks factions, deployment zones, point budgets, and point difference. Tested with mock completions. |
 | L9 | Human sign-off step for each scenario (armies + map) before planning opens | L8 | Shamil | review | Planning requires reviewer approval tied to the exact scenario. A change to the map or rosters requires fresh approval. |
-| L10 | Battle job: validated plans → runner → result + replay stored | L6, R4 | Shamil | todo | |
+| L10 | Battle job: validated plans → runner → result + replay stored | L6, R4 | Shamil | review | Saved battle claims run through the runner adapter with context checks, a single-run reservation, and verified artifacts. Mock runner tests passed. A live run needs the matching engine or image and an approved scenario. |
 
 ## Phase 4 — Replays & media 🔸 Q35
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| V1 | Replay → MP4 render in Docker (Xvfb + ffmpeg) | R3, S9 | Shamil | todo | |
-| V2 | Auto-camera: follow the biggest engagement | V1 | Shamil | todo | |
-| V3 | Event log from the battle (kills, squad strength, zone control) → JSON | R1 | Shamil | todo | |
-| V4 | Overlay on the video: names of the two models, army value bars, timer | V1, V3 | Shamil | todo | |
-| V5 | Upload the rendered video to storage / video host | V1 | Shamil | todo | |
+| V1 | Replay → MP4 render in Docker (Xvfb + ffmpeg) | R3, S9 | Shamil | review | `engine/render/` adds Docker capture of R3 artifacts. The media command is tested with mocked Docker calls. Live acceptance with a graphical ATL image and real replay is deferred. |
+| V2 | Auto-camera: follow the biggest engagement | V1 | Shamil | review | The wrapper forwards the camera setting to the fork's S9 ReplayDirector. Visual acceptance with the matching graphical build and a real replay is deferred. |
+| V3 | Event log from the battle (kills, squad strength, zone control) → JSON | R1 | Shamil | review | Runner-generated maps record roster unit losses, squad strength, and occupancy for areas used by plan triggers. The runner exports event and strength JSON. Verify live telemetry and determinism with the ATL build. |
+| V4 | Overlay on the video: names of the two models, army value bars, timer | V1, V3 | Shamil | review | Media command consumes runner strengths and burns the ASS overlay into the captured MP4 with FFmpeg. Docker orchestration tested with mocks. Verify tick-zero alignment on a real render. |
+| V5 | Upload the rendered video to storage / video host | V1 | Shamil | review | Media command uploads to the battle's private replay key and writes the website staging payload. Mocked delivery passed. Verify with private storage and a rendered replay. |
 
 ## Phase 5 — Website
 
