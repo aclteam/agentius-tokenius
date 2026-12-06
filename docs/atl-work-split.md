@@ -89,11 +89,11 @@ Assign one person to each track on day one. Keep these owners through the first 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| R1 | Battle entry point: load map + 2 plans + seed, start with no lobby | S10 | Akezhan | todo | |
-| R2 | On game over, write a result JSON (winner, army value % per side, duration) and exit | R1, M11 | Akezhan | todo | |
-| R3 | Save replay file + map alongside the result | R1 | Akezhan | todo | |
-| R4 | Production Docker image (.NET 10) for the runner, with the image digest stored per battle | R1, S5 | Akezhan | todo | |
-| R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | Akezhan | todo | |
+| R1 | Battle entry point: load map + 2 plans + seed, start with no lobby | S10 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Map + 2 plans + seed, no lobby. |
+| R2 | On game over, write a result JSON (winner, army value % per side, duration) and exit | R1, M11 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. `result.json` per `result.schema.json`; `AtlBattle` is the only judge. |
+| R3 | Save replay file + map alongside the result | R1 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Saves `replay.orarep` + `map.oramap`. |
+| R4 | Production Docker image (.NET 10) for the runner, with the image digest stored per battle | R1, S5 | Akezhan | done | fork `p1-runner` @ `8d4cf2db59` (local); `engine/runner/`. Image digest stored per battle. Local image only, not in a registry; native amd64 untested. |
+| R5 | Determinism CI: run the same inputs twice on every change, compare hashes | R3 | Akezhan | review | `engine/runner/ci.sh` runs the determinism check by hand. Not running as CI: the fork has no remote. |
 
 ## Phase 2 — Plan protocol & executor 🔸 Q14
 
@@ -107,9 +107,9 @@ Assign one person to each track on day one. Keep these owners through the first 
 | P6 | `executor.lua`: squads + move/attack/hold orders | P5, S6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
 | P7 | `executor.lua`: squad regroup / leash logic (no formations in OpenRA) | P6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
 | P8 | `executor.lua`: trigger engine evaluating conditions each tick | P6 | Akezhan | done | engine/executor, 9b090f6; p1-exec @ 7c174ec7db (local) |
-| P9 | Fog-honest condition primitives (only what the side can see) | P8, M12 | Akezhan | todo | |
+| P9 | Fog-honest condition primitives (only what the side can see) | P8, M12 | Akezhan | done | fork `p1-exec` @ `9daa8947f5` (local); `engine/executor`. Trigger conditions respect fog; the `hunt` order does not (Q34). |
 | P10 | Lua determinism lint (no `pairs` over actors, no unsynced randomness) | P6 | Akezhan | done | engine/plan-protocol, b59e6e9/b45f1b8 |
-| P11 | End-to-end: example plans run in the runner and produce a replay | P8, R2 | Akezhan | todo | |
+| P11 | End-to-end: example plans run in the runner and produce a replay | P8, R2 | Akezhan | done | `engine/runner/examples` run to result + replay. The `plan-protocol` example plans use placeholder IDs and were not run. |
 
 ## Phase 3 — LLM pipeline (Python harness)
 

@@ -1,5 +1,5 @@
 --[[
-  ATL executor.lua (Phase 2 EXEC track: P6 squads/orders, P7 regroup/leash, P8 triggers).
+  ATL executor.lua (Phase 2 EXEC track: P6 squads/orders, P7 regroup/leash, P8 triggers, P9 fog).
 
   Generic plan executor for OpenRA's Lua sandbox. It consumes the Lua `PLAN` table produced by
   engine/plan-protocol/compile_plan.py (atl-plan/0) and contains NO mission data.
@@ -17,6 +17,8 @@
                   timeLimit     ticks; at this tick the side with the lower remaining-HP fraction loses (0/nil = none)
                   camera        { x, y } cell the (GUI) camera starts on
                   tag           log prefix (default "[ATL]")
+                  judge         false = the executor adds no objectives and never ends the match: the mod's own
+                                win condition (ATL: the AtlBattle world trait) is the only judge. Default true.
 
   PLAN SHAPE (see engine/plan-protocol/README.md "Compiled Lua"):
     side, enemy, pollInterval, arriveRadius, legTimeout, retreatTo?, waypoints = { ["Name"] = {x=,y=} },
@@ -47,9 +49,13 @@
     * Two sides: every plan gets its own runner; players are enemies per `PLAN.enemy`. The match ends when one side's
       ground attackers are all dead (RESULT line + objectives completed/failed) or at ATL_CONFIG.timeLimit.
 
-  FOG / P9 (TODO until MOD track M12 delivers fog): `enemy_spotted` and `area_taken` are defined on *visible*
-  enemies. The sandbox has no visibility query, so they currently use ground truth (all living enemy actors).
-  All of it goes through VisibleEnemies() below; replace that single function with the fog-honest primitive.
+  FOG (P9): a side's conditions use only what that side can see. `enemy_spotted` and `area_taken` count an enemy only
+  while `actor.CanBeViewedByPlayer(<the side's player>)` is true, i.e. the engine's own fog/shroud/cloak rules, with
+  vision from every unit of the side (not just the squad). The other conditions read own units and the clock only.
+  So `area_taken` means "no enemy I can see in there": an unseen one does not block it. There is no memory: an enemy
+  that went back into the fog no longer counts. With fog off the engine reports every explored enemy as visible.
+  Requires the engine's CanBeViewedByPlayer Lua binding; the match cannot load without it (no ground-truth fallback).
+  NOT covered: the `hunt` order is the engine's Hunt activity, which seeks targets regardless of visibility.
 
   DETERMINISM: runs in lockstep on every client. Only arrays + ipairs (never pairs/next), no randomness, only
   DateTime.GameTime for time, no actor userdata as table keys (per-unit state is indexed by position in the squad).
@@ -154,14 +160,19 @@ local function SetStance(squad, stance)
 	end
 end
 
--- P9 TODO (fog): the only place that decides which enemy actors a side may "see". Ground truth for now,
--- limited to armed mobile units (the things a battle plan reacts to; buildings/props never count).
+-- Fog (P9): the only place that decides which enemy actors a side may react to. Limited to armed mobile units (the
+-- things a battle plan reacts to; buildings/props never count) that the side's player can currently see.
 -- Cached per tick so several triggers in one poll scan the world once.
 local function VisibleEnemies(run)
 	local t = DateTime.GameTime
 	if run.visT ~= t then
 		run.visT = t
-		run.vis = run.enemyPlayer.GetGroundAttackers()   -- armed mobile units (GetActors() also returns the Player actor, which has no Location)
+		local vis = {}
+		-- GetActors() would also return the Player actor, which has no Location
+		for _, e in ipairs(run.enemyPlayer.GetGroundAttackers()) do
+			if not e.IsDead and e.CanBeViewedByPlayer(run.player) then vis[#vis + 1] = e end
+		end
+		run.vis = vis
 	end
 	return run.vis
 end
@@ -517,6 +528,9 @@ local function BuildRun(plan, index)
 		for _, name in ipairs(def.units) do
 			local a = Map.NamedActor(name)
 			if a == nil or a.Owner ~= run.player then Fatal("side " .. run.side .. " squad " .. def.id .. ": bad unit '" .. name .. "'") end
+			if not a.HasProperty("CanBeViewedByPlayer") then
+				Fatal("engine has no CanBeViewedByPlayer Lua binding; fog-honest triggers cannot be evaluated")
+			end
 			squad.units[#squad.units + 1] = a
 			squad.initialHp = squad.initialHp + a.Health
 		end
@@ -596,6 +610,8 @@ WorldLoaded = function()
 	for i, plan in ipairs(plans) do Runs[i] = BuildRun(plan, i) end
 	if #Runs == 0 then Fatal("no plans") end
 
+	if Cfg.camera ~= nil then Camera.Position = Map.CenterOfCell(CPos.New(Cfg.camera.x, Cfg.camera.y)) end
+	if Cfg.judge == false then return end
 	for _, run in ipairs(Runs) do
 		run.objective = run.player.AddPrimaryObjective("Destroy all " .. run.enemyPlayer.Name .. " forces.")
 	end
@@ -611,8 +627,6 @@ WorldLoaded = function()
 			EndMatch(nil, run, run.side .. " ground attackers all destroyed")
 		end)
 	end
-
-	if Cfg.camera ~= nil then Camera.Position = Map.CenterOfCell(CPos.New(Cfg.camera.x, Cfg.camera.y)) end
 end
 
 Tick = function()
@@ -624,7 +638,7 @@ Tick = function()
 		end
 	end
 	local limit = Cfg.timeLimit
-	if limit ~= nil and limit > 0 and now >= limit and #Runs >= 2 then
+	if Cfg.judge ~= false and limit ~= nil and limit > 0 and now >= limit and #Runs >= 2 then
 		local a, b = Runs[1], Runs[2]
 		local fa, fb = SideFraction(a), SideFraction(b)
 		if fa > fb then EndMatch(a, b, string.format("time limit, remaining %.3f vs %.3f", fa, fb))

@@ -1,0 +1,13 @@
+{
+  "comment": "Named points plans may refer to on mods/atl/maps/crossroads (80x64). Placeholder names and cells (Q15). Rosters, zones and the time limit come from the map's scenario.yaml.",
+  "named_points": {
+    "GerStart": { "x": 10, "y": 32 },
+    "UsaStart": { "x": 70, "y": 32 },
+    "GerRally": { "x": 6, "y": 32 },
+    "UsaRally": { "x": 74, "y": 32 },
+    "Bridge": { "x": 39, "y": 32 },
+    "NorthBridge": { "x": 39, "y": 12 },
+    "WestVillage": { "x": 29, "y": 29 },
+    "EastVillage": { "x": 49, "y": 29 }
+  }
+}

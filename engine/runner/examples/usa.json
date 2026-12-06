@@ -1,0 +1,33 @@
+{
+  "protocol": "atl-plan/0",
+  "side": "usa",
+  "title": "Defend the east bank, counter-attack on a timer",
+  "summary": "Guns and anti-tank teams cover the main bridge; the armour waits and then counter-attacks.",
+  "retreat_to": "UsaRally",
+  "waypoints": { "EastBank": { "x": 44, "y": 32 }, "NorthGuard": { "x": 43, "y": 13 }, "Reserve": { "x": 54, "y": 32 } },
+  "squads": [
+    {
+      "id": "bridge_guard",
+      "units": ["URifle1", "URifle2", "URifle3", "URifle4", "UMg1", "UMg2", "UAt1", "UAt2"],
+      "orders": [ { "kind": "move", "to": "EastBank" }, { "kind": "hold" } ],
+      "triggers": [ { "id": "fallback", "when": { "strength_below": 0.35 }, "do": { "kind": "move", "to": "Reserve" } } ]
+    },
+    {
+      "id": "north_guard",
+      "units": ["URifle5", "URifle6", "URifle7", "UMg3", "UAt3"],
+      "orders": [ { "kind": "move", "to": "NorthGuard" }, { "kind": "hold" } ]
+    },
+    {
+      "id": "armour",
+      "units": ["UHeavy1", "UMed1", "UMed2", "UMed3"],
+      "orders": [ { "kind": "move", "to": "Reserve" }, { "kind": "hold", "duration_s": 15 }, { "kind": "attack_move", "to": "Bridge" }, { "kind": "hunt" } ],
+      "triggers": [ { "id": "north_lost", "when": { "squad_destroyed": "north_guard" }, "do": { "kind": "attack_move", "to": "NorthBridge" } } ]
+    },
+    {
+      "id": "artillery",
+      "units": ["UHow1"],
+      "stance": "defend",
+      "orders": [ { "kind": "move", "to": "Reserve" }, { "kind": "hold" } ]
+    }
+  ]
+}
