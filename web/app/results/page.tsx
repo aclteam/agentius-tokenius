@@ -22,7 +22,7 @@ export default async function Results() {
         SUM(winner <> side AND winner <> 'draw') AS losses,SUM(winner = 'draw') AS draws
       FROM appearances GROUP BY model,weight_class ORDER BY weight_class,wins DESC,model`).bind(at),
   ]);
-  return <LeagueShell title="Results & benchmark">
+  return <LeagueShell title="Results & benchmark" active="results">
     <section className="league-panel">
       <h2>Model records</h2>
       {models.results.length ? <div className="league-table"><table>

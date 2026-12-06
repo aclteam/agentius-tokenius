@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { LeagueShell } from "@/app/components/league-shell";
-import { database, type Fight, formatDate, publicFights } from "@/lib/league";
+import { MarketCard } from "@/app/components/market-card";
+import { database, formatDate, now } from "@/lib/league";
+import { listMarkets } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
 
@@ -11,17 +13,10 @@ export default async function Card({ params }: { params: Promise<{ number: strin
   const card = await db.prepare("SELECT starts_at FROM cards WHERE number = ? AND published = 1")
     .bind(Number(number)).first<number>("starts_at");
   if (card === null) notFound();
-  const fights = await db.prepare(publicFights + " AND f.card = ? ORDER BY f.slot")
-    .bind(Number(number)).all<Fight>();
-  return <LeagueShell title={`ATL ${number}`} label="Fight card">
-    <p>{formatDate(card)}</p>
-    <ol className="league-list">{fights.results.map(fight => <li key={fight.id}>
-      <a href={`/fights/${fight.id}`}>
-        <span className="eyebrow">{fight.slot === 0 ? "Headline" : "Prelim"} · {fight.weight_class}</span>
-        <strong>{fight.title}</strong>
-        <span>{fight.axis_model} vs {fight.allies_model}</span>
-        {fight.disposition === "postponed" && <span>Postponed</span>}
-      </a>
-    </li>)}</ol>
+  const at = now();
+  const markets = await listMarkets(db, at, Number(number));
+  return <LeagueShell title={`ATL ${number}`} label="Fight card" active="cards">
+    <p className="page-subtitle">{formatDate(card)}</p>
+    <div className="market-grid">{markets.map(market => <MarketCard key={market.id} market={market} at={at}/>)}</div>
   </LeagueShell>;
 }

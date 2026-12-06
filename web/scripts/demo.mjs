@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Miniflare } from "miniflare";
 import { builtWorker, migrateLocal } from "./local-worker.mjs";
@@ -6,12 +7,17 @@ const password = "atl-local-preview";
 const accounts = [["demo-viewer", "Viewer"], ["demo-admin", "Admin"]];
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATL local demo</title><style>
-body{margin:0;background:#111714;color:#eff0e8;font:1rem/1.6 system-ui,sans-serif}
+<title>ATL local demo</title><script>
+try{var theme=localStorage.getItem("atl-theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme}catch{}
+</script><style>
+:root{color-scheme:light dark}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+body{margin:0;background:light-dark(#f6f7fc,#0b1020);color:light-dark(#141b33,#f0f2fc);font:1rem/1.6 system-ui,sans-serif}
 main{max-width:38rem;margin:clamp(2rem,9vw,6rem) auto;padding:0 1.25rem}
-h1{line-height:1.15}p{color:#b2bcb1}.actions{display:flex;flex-wrap:wrap;gap:.75rem}
-button{border:1px solid #f47858;background:#f47858;color:#111714;padding:.75rem 1.1rem;font:inherit;font-weight:650;cursor:pointer}
-a{color:#f47858}a:focus-visible,button:focus-visible{outline:2px solid white;outline-offset:4px}
+h1{line-height:1.15;letter-spacing:-.055em}p{color:light-dark(#515c78,#aab5d2)}.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+button{border:0;border-radius:.65rem;background:#3553ec;color:white;padding:.75rem 1.1rem;font:inherit;font-weight:650;cursor:pointer}
+a{color:light-dark(#3553ec,#9caaff)}a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 </style></head><body><main><h1>ATL local demo</h1>
 <p>Use a sample account to explore fight cards, play-token betting, results, and league administration. Demo activity resets when the preview restarts.</p>
 <div class="actions">${accounts.map(([handle, role]) => `<form action="/api/account" method="post">
@@ -36,7 +42,7 @@ const preview = new Miniflare({
         return env.ATL.fetch(request);
       } };`,
     },
-    { name: "atl", ...await builtWorker() },
+    { name: "atl", ...await builtWorker(), bindings: { ATL_DEMO: "1" } },
   ],
 });
 
@@ -90,10 +96,36 @@ try {
     await query("INSERT INTO plans VALUES (?, ?, ?, ?)", id, axisPlan, alliesPlan, start - 24 * hour).run();
   }
 
+  // Place simulated audience bets through the same database rules used by viewers.
+  const weights = [14, 8, 20, 16, 23, 15, 27, 10, 26, 12, 16, 24, 25, 18, 15, 11];
+  const playable = entries.filter(([, card]) => card !== 903);
+  for (const [i, stake] of weights.entries()) {
+    const handle = `demo-fan-${i + 1}`;
+    const password = `${randomBytes(16).toString("hex")}:${randomBytes(64).toString("hex")}`;
+    await query("INSERT INTO users (id,handle,password) VALUES (?, ?, ?)", handle, handle, password).run();
+    for (const [offset, [fight, card]] of playable.entries()) {
+      const placed = at - ((card === 901 ? 2 : 0) * hour + (weights.length - i) * 3900 + offset * 75);
+      const week = Math.floor((placed + 259_200) / 604_800);
+      const wins = [0, 3, 4, 7, 8, 9, 11, 13, 15].includes((i + [1, 0, 3, 5][offset]) % weights.length);
+      await db.batch([
+        query("INSERT OR IGNORE INTO ledger (entry_key,user_id,week,kind,amount) VALUES (?, ?, ?, 'allowance', 100)",
+          `allowance:${handle}:${week}`, handle, week),
+        query("INSERT INTO bets VALUES (?, ?, ?, ?, ?, ?)",
+          crypto.randomUUID(), fight, handle, wins ? "axis" : "allies", stake - 2 * offset, placed),
+      ]);
+    }
+  }
+
   for (const [handle, side, stake] of [["demo-viewer", "axis", 15], ["demo-admin", "allies", 10]]) {
-    await query(`INSERT INTO bets
-      SELECT ?, ?, id, ?, ?, ? FROM users WHERE handle = ?`,
-      crypto.randomUUID(), finished, side, stake, at, handle).run();
+    const placed = at - 2 * hour;
+    const week = Math.floor((placed + 259_200) / 604_800);
+    await db.batch([
+      query(`INSERT OR IGNORE INTO ledger (entry_key,user_id,week,kind,amount)
+        SELECT 'allowance:' || id || ':' || CAST(?1 AS INTEGER), id, ?1, 'allowance', 100 FROM users WHERE handle = ?2`,
+        week, handle),
+      query(`INSERT INTO bets SELECT ?, ?, id, ?, ?, ? FROM users WHERE handle = ?`,
+        crypto.randomUUID(), finished, side, stake, placed, handle),
+    ]);
   }
   await db.batch([
     query("UPDATE fights SET starts_at = ? WHERE id = ?", at - hour, finished),

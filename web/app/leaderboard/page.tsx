@@ -18,7 +18,7 @@ export default async function Leaderboard() {
   FROM scores ORDER BY score DESC,handle LIMIT 100`).bind(start, start + WEEK)
     .all<{ handle: string; score: number; rank: number }>();
 
-  return <LeagueShell title="Prediction leaderboard" label={`Week of ${formatDate(start)}`}>
+  return <LeagueShell title="Prediction leaderboard" active="leaderboard" label={`Week of ${formatDate(start)}`}>
     <p>Ranked by net tokens from predictions settled this week. Refunded bets leave the score unchanged.</p>
     {rows.results.length ? <div className="league-table"><table>
       <thead><tr><th scope="col">Rank</th><th scope="col">Handle</th><th scope="col">Net tokens</th></tr></thead>

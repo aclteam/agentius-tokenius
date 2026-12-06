@@ -91,7 +91,10 @@ try {
   // Move the fixture clock past plan publication without waiting a day.
   await query("UPDATE plans SET published_at = ?", now() - 1).run();
   await query("UPDATE fights SET starts_at = ?", now() + 600).run();
-  assert.match(await (await get(`/fights/${headline}`)).text(), /local marker/);
+  const emptyMarket = await (await get(`/fights/${headline}`)).text();
+  assert.match(emptyMarket, /local marker/);
+  assert.match(emptyMarket, /Waiting for the first prediction/);
+  assert.doesNotMatch(emptyMarket, /Simulated fights and play-token stakes/);
   const bet = async (fight, cookie, stake, side = "axis") => {
     const response = await form("/api/bets", { fight, stake: String(stake), side }, cookie);
     assert.equal(response.status, 303);
@@ -105,6 +108,11 @@ try {
   assert.equal(await bet(winner, first, 1), "You already placed a bet on this fight.");
   assert.equal(await bet(winner, second, 7), "Bet placed.");
   assert.equal(await bet(winner, third, 2, "allies"), "Bet placed.");
+  const activeMarket = await (await get(`/fights/${winner}`)).text();
+  assert.match(activeMarket, /fixture\/axis 97 percent/);
+  assert.match(activeMarket, /79(?:<!-- -->)? tokens staked/);
+  const marketCards = await (await get("/?view=open")).text();
+  assert.match(marketCards, /79(?:<!-- -->)? tokens staked/);
 
   for (let i = 0; i < 3; i++) {
     const job = await (await ops("?action=claim")).json();

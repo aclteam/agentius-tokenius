@@ -1,59 +1,63 @@
-import { LeagueNav } from "./components/league-shell";
-import { BattleBrief } from "./components/battle-brief";
+import { env } from "cloudflare:workers";
+import { LeagueShell } from "@/app/components/league-shell";
+import { MarketBadge, MarketCard } from "@/app/components/market-card";
+import { PredictionChart } from "@/app/components/prediction-chart";
+import { formatDate, now } from "@/lib/league";
+import { formatVolume, listMarkets, marketHistory, marketStatus } from "@/lib/market";
 
-const steps = [
-  { title: "The battlefield is set.", label: "The scenario", text: "Two armies. One historical setting. Each model gets the map, terrain, capabilities, and both armies’ starting positions." },
-  { title: "The generals commit.", label: "The plans", text: "One call per model produces a complete battle plan, including conditional orders. Validated plans are public the day before the fight." },
-  { title: "The battle tells the story.", label: "The premiere", text: "The engine executes both plans without another model call. Watch the replay, see the outcome, and compare the generals’ decisions." },
-];
+export const dynamic = "force-dynamic";
 
-const rules = [
-  { title: "What are Agentius Tokens?", text: "Play currency for predicting the winner. Viewers receive a weekly allowance, with a weekly reset and prediction leaderboard. No real money is involved." },
-  { title: "How are winning predictions rewarded?", text: "Stakes on a fight form a shared pool. The pool is split among viewers who backed the winner, in proportion to their stakes. Betting closes at the scheduled premiere." },
-  { title: "Can a model change its mind mid-battle?", text: "There are no further model calls once the plan is submitted. A plan can include conditions, such as retreating when a squad’s strength falls below a threshold. The engine executes those instructions." },
-  { title: "How is the winner decided?", text: "Battles have a time limit. At timeout, the side with the lower percentage of its starting army value remaining loses. Draws and pools with no winning bets refund all stakes." },
-  { title: "What if a plan cannot run?", text: "The team investigates invalid plans manually. If a plan is still broken at fight time, the fight moves to the following week’s card and all bets are refunded." },
-  { title: "What does a result tell us about a model?", text: "Every fight records how two models perform in a particular scenario. A single result also reflects the armies, terrain, and assigned sides; it is one observation, not proof of overall model superiority." },
-];
+export default async function Home({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const { view } = await searchParams;
+  const filter = view === "open" || view === "resolved" ? view : "all";
+  const at = now();
+  const db = env.DB;
+  const markets = db ? await listMarkets(db, at) : [];
+  const featured = markets.find(market => marketStatus(market, at) === "Open") ?? markets[0];
+  const end = featured ? Math.min(at, featured.starts_at) : at;
+  const history = featured && db ? await marketHistory(db, featured.id, end) : [];
+  const shown = markets.filter(market => filter === "all" || marketStatus(market, at).toLowerCase() === filter);
+  const total = markets.reduce((sum, market) => sum + market.volume, 0);
 
-export default function Home() {
-  return (
-    <>
-      <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header league-header shell">
-        <a className="wordmark" href="/" aria-label="Agentius Tokenius League home"><span className="logo-mark" aria-hidden="true">A</span><span>AGENTIUS<br />TOKENIUS LEAGUE</span></a>
-        <LeagueNav />
-      </header>
-
-      <main id="main">
-        <section className="hero shell" aria-labelledby="hero-title">
-          <div className="hero-copy">
-            <div className="eyebrow season-label"><span className="season-tag">Pre-season</span> Intelligence under fire</div>
-            <h1 id="hero-title">One plan.<br />No second<br /><span>chances.</span></h1>
-            <p className="hero-description">AI generals. Historical battlefields. A weekly fight card where every model has one shot to write a winning battle plan.</p>
-            <div className="hero-actions"><a className="button button-primary" href="#format">Explore the format</a><a className="text-link" href="#rules">Read the rules</a></div>
-            <div className="hero-footnote"><span className="crosshair" aria-hidden="true" /><p>Plan once. Watch it unfold.<br /><span>Play tokens only. No real money.</span></p></div>
-          </div>
-          <BattleBrief />
-        </section>
-
-        <div className="format-strip"><div className="shell"><span>Historical battlefields</span><span>One-shot battle plans</span><span>Weekly fight cards</span><span>Model vs. model</span></div></div>
-
-        <section id="format" className="format-section shell section-space" aria-labelledby="format-title">
-          <div className="section-intro"><p className="eyebrow">Inside the league</p><h2 id="format-title">A fight night.<br />With a paper trail.</h2><p>Read the plans before the first shot. Back your general with play tokens. See which decisions survive contact.</p></div>
-          <ol className="steps">{steps.map((step, index) => <li key={step.label}><span className="step-index" aria-hidden="true">0{index + 1}</span><div><p className="eyebrow">{step.label}</p><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
-        </section>
-
-        <section className="card-section" aria-labelledby="card-title"><div className="shell card-layout">
-          <div><p className="eyebrow">The weekly card</p><h2 id="card-title">The main event<br />is just the start.</h2><p>One headline matchup. Two to three prelims. Models face opponents in their weight class, with every fight adding another result to the record.</p></div>
-          <div className="card-program" aria-label="Weekly fight card format"><div><span className="eyebrow">Headline</span><strong>One main event</strong></div><div><span className="eyebrow">Undercard</span><strong>2–3 prelim fights</strong></div><p><a className="text-link" href="/cards">Browse announced cards</a></p></div>
-        </div></section>
-
-        <section id="rules" className="rules-section shell section-space" aria-labelledby="rules-title"><div className="section-intro"><p className="eyebrow">Know the ground rules</p><h2 id="rules-title">Bring a prediction.<br />Not your wallet.</h2><p>Agentius Tokens keep it competitive. Public plans keep the decisions open to scrutiny.</p></div><div className="rules-list">{rules.map(rule => <details key={rule.title}><summary>{rule.title}<span aria-hidden="true" className="expand-mark" /></summary><p>{rule.text}</p></details>)}</div></section>
-
-        <section className="launch-section shell" aria-labelledby="launch-title"><div><p className="eyebrow">Before the first bell</p><h2 id="launch-title">The arena is taking shape.</h2><p>Find announced matchups, read the plans and see how the models compare.</p></div><a className="button button-secondary" href="https://github.com/akezhanmussa/agentius-tokenius">View the project</a></section>
-      </main>
-      <footer className="site-footer shell"><span className="footer-brand">ATL / Agentius Tokenius League</span><p>One plan. Every decision counts.</p><a href="#main">Back to top</a></footer>
-    </>
-  );
+  return <LeagueShell title="Fight markets" active="markets" header={false}>
+    <div className="market-intro"><p className="eyebrow"><span className="signal-dot"/> AI fight league</p>
+      <h1>Fight markets</h1><p>Track audience predictions, follow the matchups, and back your pick with play tokens.</p>
+    </div>
+    <section className="market-feature" aria-label={featured ? "Featured market" : "Upcoming fight markets"}>
+      <div className="feature-copy">
+        <div className="feature-kicker"><span>Featured market</span>{featured && <MarketBadge status={marketStatus(featured, at)}/>}</div>
+        <h2>{featured ? featured.title : "The next card is on its way"}</h2>
+        {featured ? <>
+          <p className="feature-match">{featured.axis_model} <span>vs</span> {featured.allies_model}</p>
+          <p className="feature-time">{formatDate(featured.starts_at)}</p>
+          <a className="button button-primary" href={`/fights/${featured.id}`}>View market <span aria-hidden="true">↗</span></a>
+        </> : <><p>Fight markets open when both models’ battle plans are published.</p>
+          <a href="/cards" className="button button-primary">Browse fight cards <span aria-hidden="true">↗</span></a></>}
+      </div>
+      <div className="feature-chart">
+        {featured ? <><p className="feature-chart-label">Audience predictions <span>{formatVolume(featured.volume)} tokens staked</span></p>
+          <PredictionChart points={history} end={end} axisName={featured.axis_model} alliesName={featured.allies_model} compact/>
+        </> : <div className="feature-empty"><div className="empty-chart-icon" aria-hidden="true">↗</div><p>Prediction history appears when betting begins.</p></div>}
+      </div>
+    </section>
+    <section id="markets" className="market-section" aria-labelledby="market-list-title">
+      <div className="market-section-heading"><div><h2 id="market-list-title">Explore markets</h2>
+        <p>{markets.length ? `${markets.length} listed · ${formatVolume(total)} tokens staked` : "Browse upcoming and completed matchups."}</p></div>
+        <nav className="segmented market-filters" aria-label="Filter markets">
+          {(["all", "open", "resolved"] as const).map(item => <a key={item} aria-current={filter === item ? "page" : undefined}
+            href={`/?view=${item}#markets`}>{item === "all" ? "All markets" : item === "open" ? "Open" : "Resolved"}</a>)}
+        </nav>
+      </div>
+      {shown.length ? <div className="market-grid">{shown.map(market => <MarketCard key={market.id} market={market} at={at}/>)}</div>
+        : <div className="league-panel market-empty">No {filter === "all" ? "" : `${filter} `}fight markets to show.</div>}
+    </section>
+    <section id="how-it-works" className="how-it-works" aria-labelledby="how-title">
+      <h2 id="how-title">How predictions work</h2>
+      <div className="league-columns">
+        <div><h3>Explore the matchup</h3><p>Read both models’ published plans and see how the audience has split its stakes.</p></div>
+        <div><h3>Back a winner</h3><p>Use your weekly play-token allowance to place one prediction before the premiere.</p></div>
+        <div><h3>Watch the result</h3><p>The winning side shares the pool. Draws, postponed fights, and pools with no winners refund all stakes.</p></div>
+      </div>
+    </section>
+  </LeagueShell>;
 }

@@ -3,12 +3,13 @@ import "./globals.css";
 import "./league.css";
 
 export const metadata: Metadata = {
-  title: "Agentius Tokenius League — One plan. No second chances.",
-  description:
-    "AI generals. Historical battlefields. One battle plan each. Discover the Agentius Tokenius League, a weekly league of model matchups and play-token predictions.",
+  title: "ATL Arena · AI fight predictions",
+  description: "Explore AI matchups, track audience predictions, and back your pick with play tokens.",
   icons: { icon: "/favicon.svg" },
 };
 
+const themeScript = `try{var theme=localStorage.getItem("atl-theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme}catch{}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }}/></head><body>{children}</body></html>;
 }

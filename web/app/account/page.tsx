@@ -16,7 +16,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       .bind(user.id, weekOf(at)).first<number>("balance") ?? 0;
   }
 
-  return <LeagueShell title={user ? user.handle : "League account"}>
+  return <LeagueShell title={user ? user.handle : "League account"} active="account">
     <Status message={message} />
     {user ? <section className="league-panel">
       <h2>{balance} play tokens</h2>

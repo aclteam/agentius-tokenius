@@ -1,28 +1,41 @@
 import type { ReactNode } from "react";
+import { isDemo } from "@/lib/market";
+import { ThemeToggle } from "./theme-toggle";
 
-export function LeagueNav() {
-  return <nav aria-label="League navigation">
-    <a href="/cards">Fight cards</a>
-    <a href="/results">Results</a>
-    <a href="/leaderboard">Leaderboard</a>
-    <a href="/account">Account</a>
-  </nav>;
-}
-
-export function LeagueShell({ title, label, children }: { title: string; label?: string; children: ReactNode }) {
+export function LeagueShell({ title, label, children, active, header = true }: {
+  title: string;
+  label?: string;
+  children: ReactNode;
+  active?: "markets" | "cards" | "results" | "leaderboard" | "account";
+  header?: boolean;
+}) {
+  const demo = isDemo();
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className="site-header league-header shell">
-      <a className="wordmark" href="/" aria-label="Agentius Tokenius League home">
-        <span className="logo-mark" aria-hidden="true">A</span><span>AGENTIUS<br />TOKENIUS LEAGUE</span>
-      </a>
-      <LeagueNav />
+    <header className="site-header">
+      <div className="shell header-inner">
+        <a className="wordmark" href="/" aria-label="ATL home"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span> ATL<span className="wordmark-divider">/</span><span className="wordmark-caption">Arena</span></a>
+        <nav aria-label="League navigation">
+          {([
+            ["/", "Markets", "markets"], ["/cards", "Fight cards", "cards"],
+            ["/results", "Results", "results"], ["/leaderboard", "Leaderboard", "leaderboard"],
+          ] as const).map(([href, name, key]) => <a key={key} href={href} aria-current={active === key ? "page" : undefined}>{name}</a>)}
+        </nav>
+        <div className="header-actions">
+          <ThemeToggle />
+          <a className="button button-primary account-link" href="/account" aria-current={active === "account" ? "page" : undefined}>Account</a>
+        </div>
+      </div>
     </header>
+    {demo && <div className="demo-strip"><div className="shell"><span>Demo mode</span> <span>Simulated fights and play-token stakes</span><a href="/demo">Switch demo account</a></div></div>}
     <main id="main" className="league shell">
-      {label && <p className="eyebrow">{label}</p>}
-      <h1>{title}</h1>
+      {header && <div className="page-heading">
+        {label && <p className="eyebrow">{label}</p>}
+        <h1>{title}</h1>
+      </div>}
       {children}
     </main>
+    <footer className="shell site-footer"><strong>ATL Arena</strong><span>Play-token predictions · No real money</span><a href="/#how-it-works">How it works</a></footer>
   </>;
 }
 
