@@ -1,19 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
-import { resolve } from "node:path";
+import { readFile } from "node:fs/promises";
 import { Miniflare } from "miniflare";
+import { builtWorker, migrateLocal } from "./local-worker.mjs";
 
-const migration = await readFile(new URL("../migrations/0001_league.sql", import.meta.url), "utf8");
-const modulesRoot = resolve("dist/server");
-const files = await readdir(modulesRoot, { recursive: true });
-const modules = ["index.js", ...files.filter(file => file !== "index.js" && /\.(?:m)?js$/.test(file))];
 const worker = new Miniflare({
-  modules: modules.map(path => ({ type: "ESModule", path: resolve(modulesRoot, path) })),
-  modulesRoot,
-  compatibilityDate: "2026-05-15",
-  compatibilityFlags: ["nodejs_compat"],
-  d1Databases: ["DB"],
-  r2Buckets: ["BUCKET"],
+  ...await builtWorker(),
   bindings: { ATL_OPS_TOKEN: "integration-test-only" },
 });
 const day = 86_400;
@@ -24,10 +15,7 @@ const json = { "Content-Type": "application/json", Authorization: "Bearer integr
 try {
   const db = await worker.getD1Database("DB");
   const bucket = await worker.getR2Bucket("BUCKET");
-  // Top-level statements in this migration are separated by an empty line.
-  for (const statement of migration.trim().split(/\r?\n\r?\n(?=CREATE )/)) {
-    await db.prepare(statement).run();
-  }
+  await migrateLocal(db);
   const query = (sql, ...params) => db.prepare(sql).bind(...params);
   const get = async (path, cookie) => worker.dispatchFetch(origin + path, { headers: cookie ? { cookie } : {} });
   const form = (path, fields, cookie, sender = origin) => worker.dispatchFetch(origin + path, {

@@ -1,0 +1,108 @@
+import { readFile } from "node:fs/promises";
+import { Miniflare } from "miniflare";
+import { builtWorker, migrateLocal } from "./local-worker.mjs";
+
+const password = "atl-local-preview";
+const accounts = [["demo-viewer", "Viewer"], ["demo-admin", "Admin"]];
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATL local demo</title><style>
+body{margin:0;background:#111714;color:#eff0e8;font:1rem/1.6 system-ui,sans-serif}
+main{max-width:38rem;margin:clamp(2rem,9vw,6rem) auto;padding:0 1.25rem}
+h1{line-height:1.15}p{color:#b2bcb1}.actions{display:flex;flex-wrap:wrap;gap:.75rem}
+button{border:1px solid #f47858;background:#f47858;color:#111714;padding:.75rem 1.1rem;font:inherit;font-weight:650;cursor:pointer}
+a{color:#f47858}a:focus-visible,button:focus-visible{outline:2px solid white;outline-offset:4px}
+</style></head><body><main><h1>ATL local demo</h1>
+<p>Use a sample account to explore fight cards, play-token betting, results, and league administration. Demo activity resets when the preview restarts.</p>
+<div class="actions">${accounts.map(([handle, role]) => `<form action="/api/account" method="post">
+<input type="hidden" name="action" value="login"><input type="hidden" name="handle" value="${handle}">
+<input type="hidden" name="password" value="${password}"><button>Sign in as ${role}</button>
+</form>`).join("")}</div>
+<p><a href="/cards">Browse demo fight cards</a></p></main></body></html>`;
+
+const preview = new Miniflare({
+  host: "127.0.0.1",
+  port: 8790,
+  workers: [
+    {
+      name: "preview",
+      modules: true,
+      serviceBindings: { ATL: "atl" },
+      assets: { directory: "dist/client", routerConfig: { has_user_worker: true } },
+      script: `export default { fetch(request, env) {
+        if (new URL(request.url).pathname === "/demo") {
+          return new Response(${JSON.stringify(html)}, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+        }
+        return env.ATL.fetch(request);
+      } };`,
+    },
+    { name: "atl", ...await builtWorker() },
+  ],
+});
+
+try {
+  const db = await preview.getD1Database("DB", "atl");
+  const bucket = await preview.getR2Bucket("BUCKET", "atl");
+  await migrateLocal(db);
+  const origin = (await preview.ready).origin;
+  const query = (sql, ...params) => db.prepare(sql).bind(...params);
+
+  for (const [handle] of accounts) {
+    const response = await preview.dispatchFetch(`${origin}/api/account`, {
+      method: "POST", redirect: "manual", headers: { Origin: origin },
+      body: new URLSearchParams({ action: "signup", handle, password }),
+    });
+    if (!response.headers.get("set-cookie")) throw new Error(`Could not create ${handle}: HTTP ${response.status}`);
+    await response.body?.cancel();
+  }
+  await query("UPDATE users SET role = 'admin' WHERE handle = 'demo-admin'").run();
+  await query("DELETE FROM sessions").run();
+
+  const fixture = new URL("./demo-assets/", import.meta.url);
+  const scenario = await readFile(new URL("../../harness/fixtures/scenario-v1.json", import.meta.url), "utf8");
+  const at = Math.floor(Date.now() / 1000);
+  const hour = 3600;
+  const finished = crypto.randomUUID();
+  const map = "maps/normandy-training-map.png";
+  const replay = `replays/${finished}.mp4`;
+  await bucket.put(map, await readFile(new URL("map.png", fixture)));
+  await bucket.put(replay, await readFile(new URL("replay.mp4", fixture)));
+
+  for (const [number, start, published] of [[901, at - hour, 1], [902, at + 2 * hour, 1], [903, at + 7 * 24 * hour, 0]]) {
+    await query("INSERT INTO cards VALUES (?, ?, ?)", number, start, published).run();
+  }
+
+  const entries = [
+    [finished, 901, 0, "Demo · Ridge Road", at + hour, "Demo Atlas", "Demo Beacon"],
+    [crypto.randomUUID(), 902, 0, "Demo · North Woods", at + 2 * hour, "Demo Atlas", "Demo Beacon"],
+    [crypto.randomUUID(), 902, 1, "Demo · Stone Crossing", at + 2 * hour, "Demo Echo", "Demo Atlas"],
+    [crypto.randomUUID(), 902, 2, "Demo · Southern Fields", at + 2 * hour, "Demo Beacon", "Demo Echo"],
+    [crypto.randomUUID(), 903, 0, "Demo · Draft Scenario", at + 7 * 24 * hour, "Demo Echo", "Demo Beacon"],
+  ];
+  for (const [id, card, slot, title, start, axis, allies] of entries) {
+    await query(`INSERT INTO fights
+      (id,card,slot,title,starts_at,scenario,map_key,axis_model,allies_model,weight_class,approved_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'lightweight', ?)`,
+      id, card, slot, title, start, scenario, map, axis, allies, card === 903 ? null : at - 48 * hour).run();
+    if (card === 903) continue;
+    const axisPlan = JSON.stringify({ demo: true, opening: "Move toward the ridge", fallback: "Return to North Woods" });
+    const alliesPlan = JSON.stringify({ demo: true, opening: "Hold the crossing", fallback: "Return to Southern Fields" });
+    await query("INSERT INTO plans VALUES (?, ?, ?, ?)", id, axisPlan, alliesPlan, start - 24 * hour).run();
+  }
+
+  for (const [handle, side, stake] of [["demo-viewer", "axis", 15], ["demo-admin", "allies", 10]]) {
+    await query(`INSERT INTO bets
+      SELECT ?, ?, id, ?, ?, ? FROM users WHERE handle = ?`,
+      crypto.randomUUID(), finished, side, stake, at, handle).run();
+  }
+  await db.batch([
+    query("UPDATE fights SET starts_at = ? WHERE id = ?", at - hour, finished),
+    query("INSERT INTO staged_results VALUES (?, 'axis', 65, 39, 90, ?, ?)", finished, replay, at - 2 * hour),
+    query("INSERT INTO settlements VALUES (?, 'result', ?)", finished, at),
+  ]);
+
+  console.log(`ATL demo running at ${origin}/demo`);
+} catch (error) {
+  await preview.dispose();
+  throw error;
+}

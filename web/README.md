@@ -19,6 +19,12 @@ Open the local URL Wrangler prints. `npm start` and `npm run db:local` share `.w
 
 Run `npm run check:league` after the build to verify the production Worker against an isolated, in-memory D1 and R2. The test brings up a local three-fight card, controls its clocks, and checks account sessions, authorization, plan gating, bet gates, payouts, refunds, replay gating, and benchmark/leaderboard publication. The test assets and outputs are synthetic. See [operations](ops/README.md) for the official acceptance flow.
 
+## Local demo
+
+Run `npm run demo` from `web/` and open `http://127.0.0.1:8790/demo`. Choose **Sign in as Viewer** to try a prediction or **Sign in as Admin** to review the draft card. The preview includes upcoming fights, a completed sample fight with a playable animation, model records, and a weekly leaderboard.
+
+The demo serves the built app with separate in-memory storage and a loopback-only entry page. It uses the regular sign-in flow with precreated demo accounts. Restarting resets all demo activity.
+
 ## Hosting
 
 The Worker uses a D1 database named `atl-db` bound as `DB` and a private R2 bucket named `atl-media` bound as `BUCKET`. The UUID emitted by the local build is a placeholder. A hosted environment needs real bindings and the migration in [migrations](migrations). Apply it before moving traffic. Preserve the Sites build integration and use the real registered Site ID if deploying with Sites.
