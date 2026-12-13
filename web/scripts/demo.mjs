@@ -82,13 +82,23 @@ try {
     await query("INSERT INTO cards VALUES (?, ?, ?)", number, start, published).run();
   }
 
+  const atlas = "demo/atlas";
+  const beacon = "demo/beacon";
+  const echo = "demo/echo";
+  for (const [id, slug, name] of [
+    [atlas, "demo-atlas", "Demo Atlas"], [beacon, "demo-beacon", "Demo Beacon"], [echo, "demo-echo", "Demo Echo"],
+  ]) {
+    await query("INSERT INTO models (id,slug,name,description) VALUES (?, ?, ?, ?)",
+      id, slug, name, "A fictional model seeded for the local ATL demo.").run();
+  }
+
   const entries = [
-    [ridgeRoad, 901, 0, "Demo · Ridge Road", at + hour, "Demo Atlas", "Demo Beacon"],
-    [forumFinal, 901, 1, "Demo · The Forum Final", at + hour, "Demo Atlas", "Demo Echo"],
-    [crypto.randomUUID(), 902, 0, "Demo · North Woods", at + 2 * hour, "Demo Atlas", "Demo Beacon"],
-    [crypto.randomUUID(), 902, 1, "Demo · Stone Crossing", at + 2 * hour, "Demo Echo", "Demo Atlas"],
-    [crypto.randomUUID(), 902, 2, "Demo · Southern Fields", at + 2 * hour, "Demo Beacon", "Demo Echo"],
-    [crypto.randomUUID(), 903, 0, "Demo · Draft Scenario", at + 7 * 24 * hour, "Demo Echo", "Demo Beacon"],
+    [ridgeRoad, 901, 0, "Demo · Ridge Road", at + hour, atlas, beacon],
+    [forumFinal, 901, 1, "Demo · The Forum Final", at + hour, atlas, echo],
+    [crypto.randomUUID(), 902, 0, "Demo · North Woods", at + 2 * hour, atlas, beacon],
+    [crypto.randomUUID(), 902, 1, "Demo · Stone Crossing", at + 2 * hour, echo, atlas],
+    [crypto.randomUUID(), 902, 2, "Demo · Southern Fields", at + 2 * hour, beacon, echo],
+    [crypto.randomUUID(), 903, 0, "Demo · Draft Scenario", at + 7 * 24 * hour, echo, beacon],
   ];
   for (const [id, card, slot, title, start, axis, allies] of entries) {
     await query(`INSERT INTO fights

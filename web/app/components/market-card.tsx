@@ -11,7 +11,7 @@ export function FightRow({ market, at, records, showCard = true }: {
   market: Market; at: number; records: RankedModel[]; showCard?: boolean;
 }) {
   const share = percentage(market.axis_tokens, market.volume);
-  return <article className="fight-row">
+  return <article className="fight-row" data-reveal>
     <div className="fight-row-meta">
       <span className="eyebrow">{showCard && `ATL ${market.card} / `}{market.slot === 0 ? "Main event" : "Prelim"}</span>
       <h3><a className="fight-row-link" href={`/fights/${market.id}`}>{market.title}</a></h3>
@@ -20,7 +20,7 @@ export function FightRow({ market, at, records, showCard = true }: {
     <Faceoff matchup={market} records={records} winner={market.winner}/>
     <div className="row-market">
       <div className="row-market-label"><span>Audience stakes</span><MarketBadge status={marketStatus(market, at)}/></div>
-      {share === null ? <p>No predictions yet</p> : <div aria-label={`${market.axis_model} ${share} percent, ${market.allies_model} ${100 - share} percent`}>
+      {share === null ? <p>No predictions yet</p> : <div aria-label={`${market.axis_name} ${share} percent, ${market.allies_name} ${100 - share} percent`}>
         <div className="row-percentages" aria-hidden="true"><strong>{share}%</strong><strong>{100 - share}%</strong></div>
         <div className="pool-meter" aria-hidden="true"><span style={{ width: `${share}%` }}/></div>
       </div>}

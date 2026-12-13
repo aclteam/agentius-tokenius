@@ -1,13 +1,15 @@
 import { notFound } from "next/navigation";
 import { LeagueShell, Status } from "@/app/components/league-shell";
+import { ModelLink } from "@/app/components/model-link";
 import { currentUser } from "@/lib/auth";
 import { database, formatDate } from "@/lib/league";
+import { fightModelColumns, fightModelJoins, matchupModels, type Matchup } from "@/lib/models";
 
 export const dynamic = "force-dynamic";
 
 type Card = { number: number; starts_at: number; published: number };
-type Fight = { id: string; card: number; slot: number; title: string; approved_at: number | null; scenario: string;
-  map_key: string; disposition: string | null; destination: number | null; axis_model: string; allies_model: string };
+type Fight = Matchup & { id: string; card: number; slot: number; title: string; approved_at: number | null; scenario: string;
+  map_key: string; disposition: string | null; destination: number | null };
 type Incident = { fight: string; title: string; code: string; opened_at: number; error: string | null };
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
@@ -16,7 +18,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const db = database();
   const [cards, fights, incidents] = await Promise.all([
     db.prepare("SELECT * FROM cards ORDER BY starts_at DESC").all<Card>(),
-    db.prepare(`SELECT f.*,s.disposition,n.card AS destination FROM fights f
+    db.prepare(`SELECT f.*,${fightModelColumns},s.disposition,n.card AS destination FROM fights f ${fightModelJoins}
       LEFT JOIN settlements s ON s.fight = f.id LEFT JOIN fights n ON n.rescheduled_from = f.id
       ORDER BY f.card DESC,f.slot`).all<Fight>(),
     db.prepare(`SELECT i.*,f.title,j.error FROM incidents i JOIN fights f ON f.id = i.fight
@@ -25,7 +27,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   ]);
   return <LeagueShell title="League administration">
     <Status message={message}/>
-    <section className="league-panel">
+    <section className="league-panel" data-reveal>
       <h2>Create draft card</h2>
       <form className="league-form" action="/api/admin" method="post">
         <label>ATL number<input name="card" type="number" min="1" max="999999999" required /></label>
@@ -33,12 +35,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
         <button className="button button-primary" name="action" value="card">Create card</button>
       </form>
     </section>
-    {cards.results.map(card => <section key={card.number} className="league-panel">
+    {cards.results.map(card => <section key={card.number} className="league-panel" data-reveal>
       <h2>ATL {card.number}</h2>
       <p>{formatDate(card.starts_at)} · {card.published ? "Published" : "Draft"}</p>
       <ul className="league-list">{fights.results.filter(fight => fight.card === card.number).map(fight => <li key={fight.id}>
         <strong>{fight.slot === 0 ? "Headline" : "Prelim"} · {fight.title}</strong>
-        <p>{fight.axis_model} vs {fight.allies_model} · {fight.disposition ??
+        <p><ModelLink model={matchupModels(fight).axis}/> vs <ModelLink model={matchupModels(fight).allies}/> · {fight.disposition ??
           (fight.approved_at ? "Approved" : "Awaiting sign-off")}{fight.destination && ` · Moved to ATL ${fight.destination}`}</p>
         <details><summary>Review scenario</summary>
           <p>Map preview object <code>{fight.map_key}</code></p>
@@ -71,7 +73,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
           <button className="button button-primary" name="action" value="publish">Publish card</button></form>
       </>}
     </section>)}
-    <section className="league-panel"><h2>Operations incidents</h2>
+    <section className="league-panel" data-reveal><h2>Operations incidents</h2>
       {incidents.results.length ? <ul className="league-list">{incidents.results.map(incident =>
         <li key={`${incident.fight}/${incident.code}`}>
           <strong>{incident.title} · {incident.code}</strong><p>{formatDate(incident.opened_at)}</p>

@@ -67,6 +67,13 @@ try {
   }
   const fights = (await query("SELECT id FROM fights ORDER BY slot").all()).results.map(row => row.id);
   const [headline, prelim, undercard] = fights;
+  const axisModel = await query("SELECT slug FROM models WHERE id = ?", "fixture/axis").first();
+  const alliesModel = await query("SELECT slug FROM models WHERE id = ?", "fixture/allies").first();
+  const axisProfile = `/models/${axisModel.slug}`;
+  const alliesProfile = `/models/${alliesModel.slug}`;
+  assert.equal((await get("/models/unknown")).status, 404);
+  assert.equal((await get(axisProfile)).status, 404);
+  assert.equal((await get(axisProfile, admin)).status, 200);
   assert.equal((await get("/cards/999")).status, 404);
   for (const id of fights) {
     assert.equal(await formAdmin({ action: "approve", fight: id, confirm: "yes" }), "Scenario approved.");
@@ -77,6 +84,8 @@ try {
   assert.match(eventsPage, /Local test headline/);
   assert.doesNotMatch(eventsPage, /Local test prelim/);
   assert.match(eventsPage, /Win-loss-draw record 0-0-0/);
+  assert.ok(eventsPage.includes(`href="${axisProfile}"`));
+  assert.ok(eventsPage.includes(`href="${alliesProfile}"`));
 
   const claimed = new Set();
   for (let i = 0; i < 3; i++) {
@@ -140,6 +149,12 @@ try {
   assert.doesNotMatch(await (await get("/results")).text(), /fixture\/axis/);
   assert.doesNotMatch(await (await get("/")).text(), /agent-avatar-winner/);
   assert.doesNotMatch(await (await get("/cards/999")).text(), /agent-avatar-winner/);
+  const unreleasedProfile = await (await get(axisProfile)).text();
+  assert.match(unreleasedProfile, /<dt>Completed fights<\/dt><dd>0<\/dd>/);
+  assert.doesNotMatch(unreleasedProfile, /army value left|s runtime/);
+  const unreleasedStandings = await (await get("/leaderboard")).text();
+  assert.match(unreleasedStandings, /Model standings appear after the first released result/);
+  assert.ok(!unreleasedStandings.includes(`href="${axisProfile}"`));
 
   const stage = await query("SELECT MAX(staged_at) AS at FROM staged_results").first();
   while (now() <= stage.at) await new Promise(resolve => setTimeout(resolve, 100));
@@ -157,7 +172,24 @@ try {
   assert.match(finishedCard, /aria-label="fixture\/axis won"/);
   assert.match(finishedCard, /class="faceoff-draw">Draw/);
   assert.match(finishedCard, /Win-loss-draw record 1-0-1/);
-  assert.match(await (await get("/leaderboard")).text(), /second/);
+  const releasedProfile = await (await get(axisProfile)).text();
+  assert.match(releasedProfile, /<dt>Completed fights<\/dt><dd>2<\/dd>/);
+  assert.match(releasedProfile, /<dt>Wins<\/dt><dd>1<\/dd>/);
+  assert.match(releasedProfile, /<dt>Draws<\/dt><dd>1<\/dd>/);
+  assert.match(releasedProfile, /<dt>Win rate<\/dt><dd>50%<\/dd>/);
+  assert.ok(releasedProfile.includes(`href="${alliesProfile}"`));
+  assert.ok(releasedProfile.includes(`href="/fights/${winner}"`));
+  await query("UPDATE models SET name = ? WHERE id = ?", "Renamed fixture model", "fixture/axis").run();
+  assert.match(await (await get(`/fights/${winner}`)).text(), /Renamed fixture model/);
+  assert.match(await (await get(axisProfile)).text(), /Renamed fixture model/);
+  await query("UPDATE models SET name = id WHERE id = ?", "fixture/axis").run();
+  const standings = await (await get("/leaderboard")).text();
+  assert.match(standings, /Model standings/);
+  assert.match(standings, /Weekly predictions/);
+  assert.match(standings, /Win-loss-draw record 1-0-1/);
+  assert.ok(standings.includes(`href="${axisProfile}"`));
+  assert.ok(standings.includes(`href="${alliesProfile}"`));
+  assert.match(standings, /class="standing-handle">second</);
   assert.match(await (await get("/admin", admin)).text(), /fixture render failure/);
   assert.match(await (await get(`/fights/${undercard}`)).text(), /Fight postponed/);
   const range = await worker.dispatchFetch(origin + media, { headers: { range: "bytes=0-4" } });

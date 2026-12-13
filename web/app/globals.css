@@ -24,6 +24,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
+    --theme-icon-sun: inline; --theme-icon-moon: none;
     --background: #101010; --panel: #191919; --subtle: #242424;
     --ink: #f4f4f2; --muted: #b1b1ad; --line: #3a3a37;
     --accent: #e3bc42; --axis: #e3bc42; --axis-soft: #38301b;
@@ -33,6 +34,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --theme-icon-sun: inline; --theme-icon-moon: none;
   --background: #101010; --panel: #191919; --subtle: #242424;
   --ink: #f4f4f2; --muted: #b1b1ad; --line: #3a3a37;
   --accent: #e3bc42; --axis: #e3bc42; --axis-soft: #38301b;

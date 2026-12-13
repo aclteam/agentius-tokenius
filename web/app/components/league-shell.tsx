@@ -29,7 +29,7 @@ export function LeagueShell({ title, label, children, active, header = true }: {
     </header>
     {demo && <div className="demo-strip"><div className="shell"><span>Demo mode</span> <span>Simulated fights and play-token stakes</span><a href="/demo">Switch demo account</a></div></div>}
     <main id="main" className="league shell">
-      {header && <div className="page-heading">
+      {header && <div className="page-heading" data-reveal>
         {label && <p className="eyebrow">{label}</p>}
         <h1>{title}</h1>
       </div>}
@@ -40,5 +40,5 @@ export function LeagueShell({ title, label, children, active, header = true }: {
 }
 
 export function Status({ message }: { message?: string }) {
-  return message ? <p role="status" className="league-status">{message}</p> : null;
+  return message ? <p role="status" className="league-status" data-reveal>{message}</p> : null;
 }

@@ -154,8 +154,14 @@ Assign one person to each track on day one. Keep these owners through the first 
 | W12 | Results + benchmark table: model win/loss record by weight class | W1, F1 to start; L10 for acceptance | Batyr | review | Results and model records include draws and group by weight class. Real L10 result acceptance pending. |
 | W13 | Admin page: create cards, sign off scenarios, postpone a fight | W4, L9 | Batyr | review | Admin creates and publishes cards, signs off a map/roster and postpones fights. Team L9 handoff pending. |
 | W14 | Landing page explaining the league | W1 | Batyr | done | [c8439c0](https://github.com/akezhanmussa/agentius-tokenius/commit/c8439c0): responsive landing page, illustrative order selector, format and rules. Verified desktop/400px mobile, order switching, anchor navigation, and keyboard rule activation. No invented F1 matches or live betting. |
+| W15 | Reveal website UI elements as they enter the viewport | W1 | Batyr | done | [Viewport animation](../web/app/components/viewport-reveal.tsx) prepares page content before paint and keeps the shared header and footer outside the animation. Type check, production build, and League Worker checks passed. |
+| W16 | Keep the theme icon in sync on page changes | W1 | Batyr | done | [Theme toggle](../web/app/components/theme-toggle.tsx) uses the page's theme before hydration. Initial markup, saved and system theme behavior, TypeScript, production build, and League Worker checks passed. |
+| W17 | Add model entities and public profiles | W2 | Batyr | done | [Model profiles](../web/app/models/[slug]/page.tsx) link from matchups, chart legends, and results. The migration preserves existing fight IDs and model identifiers. Production build, migration, League Worker checks, and seeded preview passed. |
+| W18 | Add model standings and refresh the leaderboard layout | W17 | Batyr | done | The [leaderboard](../web/app/leaderboard/page.tsx) shows model records by weight class alongside weekly player rankings. Type check, production build, League Worker checks, and seeded profile links passed. |
+| W19 | Stagger viewport entrances from top to bottom | W15 | Batyr | done | The [shared animation](../web/app/components/viewport-reveal.tsx) staggers visible rows and caps the wait on long lists. Timing checks, type check, production build, and League Worker checks passed. |
+| W20 | Reveal each page element only once | W19 | Batyr | done | The [shared animation](../web/app/components/viewport-reveal.tsx) stops watching elements once seen. Scroll re-entry, focus, reduced motion, type check, production build, and League Worker checks passed. |
 
-## Phase 6 — Ops & first fight card
+## Phase 6 - Ops & first fight card
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|

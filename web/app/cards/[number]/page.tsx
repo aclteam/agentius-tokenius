@@ -20,11 +20,11 @@ export default async function Card({ params }: { params: Promise<{ number: strin
   const prelims = markets.filter(market => market.slot > 0);
 
   return <LeagueShell title={`ATL ${number}`} label="Fight card" active="cards">
-    <p className="page-subtitle"><a className="text-link" href="/cards">All events</a> <span aria-hidden="true">·</span> {formatDate(card)}</p>
+    <p className="page-subtitle" data-reveal><a className="text-link" href="/cards">All events</a> <span aria-hidden="true">·</span> {formatDate(card)}</p>
     {[
       { heading: "Main event", fights: headliners }, { heading: "Prelims", fights: prelims },
     ].filter(group => group.fights.length).map(group => <section className="event-group" key={group.heading}>
-      <h2>{group.heading}</h2>
+      <h2 data-reveal>{group.heading}</h2>
       <div className="fight-list">{group.fights.map(market => <FightRow key={market.id} market={market} at={at} records={records} showCard={false}/>)}</div>
     </section>)}
   </LeagueShell>;

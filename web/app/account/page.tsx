@@ -18,14 +18,14 @@ export default async function Account({ searchParams }: { searchParams: Promise<
 
   return <LeagueShell title={user ? user.handle : "League account"} active="account">
     <Status message={message} />
-    {user ? <section className="league-panel">
+    {user ? <section className="league-panel" data-reveal>
       <h2>{balance} play tokens</h2>
       <p>Balances reset on Monday at 00:00 UTC. Refunds and payouts credit the week they’re issued.</p>
       {user.role === "admin" && <p><a className="text-link" href="/admin">Open league administration</a></p>}
       <form action="/api/account" method="post"><button className="button button-secondary" name="action" value="logout">Log out</button></form>
     </section> : <div className="league-columns">{([
       ["login", "Log in"], ["signup", "Sign up"],
-    ] as const).map(([action, title]) => <section className="league-panel" key={action}>
+    ] as const).map(([action, title]) => <section className="league-panel" key={action} data-reveal>
       <h2>{title}</h2>
       <form className="league-form" action="/api/account" method="post">
         <input type="hidden" name="action" value={action}/>

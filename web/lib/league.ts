@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { fightModelColumns, fightModelJoins, type Matchup } from "./models";
 
 export const DAY = 86_400;
 export const WEEK = 7 * DAY;
@@ -35,7 +36,7 @@ export async function placeBet(db: D1Database, user: string, fight: string, side
   ]);
 }
 
-export type Fight = {
+export type Fight = Matchup & {
   id: string;
   card: number;
   slot: number;
@@ -43,17 +44,15 @@ export type Fight = {
   starts_at: number;
   scenario: string;
   map_key: string | null;
-  axis_model: string;
-  allies_model: string;
   weight_class: string;
   disposition: "result" | "postponed" | null;
   rescheduled_to: string | null;
 };
 
-export const publicFights = `SELECT f.*, s.disposition,
+export const publicFights = `SELECT f.*, ${fightModelColumns}, s.disposition,
   (SELECT next.id FROM fights next JOIN cards nc ON nc.number = next.card
    WHERE next.rescheduled_from = f.id AND nc.published = 1) AS rescheduled_to
-  FROM fights f JOIN cards c ON c.number = f.card
+    FROM fights f JOIN cards c ON c.number = f.card ${fightModelJoins}
   LEFT JOIN settlements s ON s.fight = f.id WHERE c.published = 1 AND f.approved_at IS NOT NULL`;
 
 export function formatDate(at: number) {

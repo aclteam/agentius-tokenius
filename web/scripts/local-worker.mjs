@@ -16,9 +16,11 @@ export async function builtWorker() {
 }
 
 export async function migrateLocal(db) {
-  const sql = await readFile(new URL("../migrations/0001_league.sql", import.meta.url), "utf8");
-  // Top-level statements in this migration are separated by an empty line.
-  for (const statement of sql.trim().split(/\r?\n\r?\n(?=CREATE )/)) {
-    await db.prepare(statement).run();
+  for (const file of ["0001_league.sql", "0002_models.sql"]) {
+    const sql = await readFile(new URL(`../migrations/${file}`, import.meta.url), "utf8");
+    // Top-level statements are separated by an empty line. Keep trigger bodies together.
+    for (const statement of sql.trim().split(/\r?\n\r?\n(?=CREATE |INSERT )/)) {
+      await db.prepare(statement).run();
+    }
   }
 }

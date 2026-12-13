@@ -2,6 +2,8 @@
 
 import { useId, useState, type PointerEvent } from "react";
 import type { Point } from "@/lib/market";
+import type { ModelIdentity } from "@/lib/models";
+import { ModelLink } from "./model-link";
 
 const width = 600;
 const height = 238;
@@ -17,14 +19,14 @@ const ranges = [
 const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const time = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 
-export function PredictionChart({ points, end, axisName, alliesName, compact = false }: {
+export function PredictionChart({ points, end, models, compact = false }: {
   points: Point[];
   end: number;
-  axisName: string;
-  alliesName: string;
+  models: { axis: ModelIdentity; allies: ModelIdentity };
   compact?: boolean;
 }) {
   const id = useId();
+  const { axis: { name: axisName }, allies: { name: alliesName } } = models;
   const [range, setRange] = useState<(typeof ranges)[number][0]>("All");
   const [selected, setSelected] = useState<number | null>(null);
   const last = points.at(-1);
@@ -63,8 +65,8 @@ export function PredictionChart({ points, end, axisName, alliesName, compact = f
 
   return <div className={compact ? "prediction-chart compact-chart" : "prediction-chart"}>
     <div className="chart-legend">
-      <div><span className="axis-dot"/><span>{axisName}</span><strong>{axisShare}%</strong></div>
-      <div><span className="allies-dot"/><span>{alliesName}</span><strong>{100 - axisShare}%</strong></div>
+      <div><span className="axis-dot"/><ModelLink model={models.axis}/><strong>{axisShare}%</strong></div>
+      <div><span className="allies-dot"/><ModelLink model={models.allies}/><strong>{100 - axisShare}%</strong></div>
       {marker && !compact && <span className="chart-timestamp">{label(marker.at)} UTC</span>}
     </div>
     <svg className="market-chart" viewBox={`0 0 ${width} ${height}`} role="img"

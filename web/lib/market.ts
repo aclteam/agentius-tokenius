@@ -1,9 +1,10 @@
 import { env } from "cloudflare:workers";
 import { publicFights, type Fight } from "./league";
+import type { Matchup } from "./models";
 
 export type MarketWinner = "axis" | "allies" | "draw";
 
-export type Market = Pick<Fight, "id" | "card" | "slot" | "title" | "starts_at" | "axis_model" | "allies_model" | "weight_class" | "disposition"> & {
+export type Market = Matchup & Pick<Fight, "id" | "card" | "slot" | "title" | "starts_at" | "weight_class" | "disposition"> & {
   plans_at: number | null;
   winner: MarketWinner | null;
   axis_tokens: number;
@@ -34,7 +35,8 @@ export async function listMarkets(db: D1Database, at: number, card?: number) {
     ${card === undefined ? `ORDER BY CASE WHEN s.disposition IS NULL AND f.starts_at > ?1 THEN 0 ELSE 1 END,
       CASE WHEN s.disposition IS NULL AND f.starts_at > ?1 THEN f.starts_at END,
       f.starts_at DESC, f.slot LIMIT 30` : "AND f.card = ?2 ORDER BY f.slot"})
-    SELECT s.id,s.card,s.slot,s.title,s.starts_at,s.axis_model,s.allies_model,s.weight_class,s.disposition,
+    SELECT s.id,s.card,s.slot,s.title,s.starts_at,s.axis_model,s.axis_slug,s.axis_name,
+      s.allies_model,s.allies_slug,s.allies_name,s.weight_class,s.disposition,
       p.published_at AS plans_at, r.winner,
       COALESCE(SUM(CASE WHEN b.side = 'axis' THEN b.stake END), 0) AS axis_tokens,
       COALESCE(SUM(b.stake), 0) AS volume
