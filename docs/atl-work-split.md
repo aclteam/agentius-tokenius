@@ -141,7 +141,7 @@ Assign one person to each track on day one. Keep these owners through the first 
 
 | ID | Task | Depends on | Owner | Status | Notes |
 |---|---|---|---|---|---|
-| W1a | Read-only public frontend on GitHub Pages | W1 | Batyr | in progress | No account, prediction or private media endpoints. |
+| W1a | Read-only public frontend on GitHub Pages | W1 | Batyr | blocked | [Build c6c5eb8](https://github.com/akezhanmussa/agentius-tokenius/commit/c6c5eb8db38f10daac99bc6660f5188ebbbfbbcc) passed. [Deploy](https://github.com/akezhanmussa/agentius-tokenius/actions/runs/49409156731) returned 404. A Pages manager must enable GitHub Actions as the source before rerunning. |
 | W1 | Pick the web stack + hosting; scaffold the repo | – | Batyr | done | [c8439c0](https://github.com/akezhanmussa/agentius-tokenius/commit/c8439c0): React/TypeScript + Vinext scaffold in `web/`; Worker/Sites hosting target; type/build/health checks pass. [Stack decision](web-stack.md). Deployment pending. |
 | W2 | Database schema: users, fights, cards, bets, token balances | W1 | Batyr | done | D1 migration for users/sessions, cards/fights, bets and an auditable weekly ledger. Local migration and Worker checks pass. |
 | W3 | Auth (sign up / log in) | W1 | Batyr | done | Handle/passphrase signup, login and logout with hashed sessions and role checks. Local Worker checks pass. |
