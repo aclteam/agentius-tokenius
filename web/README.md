@@ -46,3 +46,17 @@ The allowance is 100 play tokens per week. Weeks change at Monday 00:00 UTC. Bal
 A user can place one whole-token bet per fight after both plans are public, with a minimum stake of one token. The server and database enforce the fight deadline. Bets and debits commit together. A settled winning pool divides the total stakes proportionally, including the returned stake in the payout. Integer remainders go to the largest fractional shares, with placement time and bet ID breaking ties. Draws, empty winning pools and postponements refund every stake. Credits go into the week they are issued. The leaderboard ranks net settled prediction returns for the current week and excludes refunded bets. Each fight can settle once.
 
 Source directories include `app/` for pages and handlers, `lib/` for the ledger/operations logic, and `worker/` for HTTP and scheduled entry points.
+
+## Public frontend on GitHub Pages
+
+The ATL public preview workflow exports the anonymous markets, events, results,
+leaderboard and filter views using an empty local database. It publishes only
+`web/dist/pages` under `/agentius-tokenius/`. It has no Cloudflare credentials
+and never reads the staging or production databases. Login, predictions,
+administration, match media and the league API stay on the Worker.
+
+In the private repository, a Pages manager must select GitHub Actions under
+Settings → Pages. If the site is disabled, enable it before running
+**Actions → ATL public preview → Run workflow** on main. To test locally after
+the website build, run `node --import ./scripts/sites-env.mjs ./scripts/export-pages.mjs`
+from web and serve the resulting directory at the project path.
