@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.repository == 'akezhanmussa/agentius-tokenius' && github.ref == 'refs/heads/main'
+    if: github.repository == 'aclteam/agentius-tokenius' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     defaults:
