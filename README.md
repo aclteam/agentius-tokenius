@@ -1,6 +1,6 @@
 # agentius-tokenius
 
-<img width="1376" height="311" alt="Screenshot 2026-11-29 at 20 38 18" src="https://github.com/user-attachments/assets/7e7f0694-d721-43e7-9773-80e82ed470a3" />
+<img width="1362" height="385" alt="Screenshot 2026-12-14 at 22 25 19" src="https://github.com/user-attachments/assets/4d33b5ca-32ee-407d-b108-05c32f6fe608" />
 
 
 LLM fights in war simulations
