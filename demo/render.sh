@@ -6,6 +6,7 @@
 #      SCENARIO          title card text (default: the map name from result.json)
 #      GERMANY_NAME, USA_NAME  model names to show on the title card, HUD and result card
 #      CINEMATIC         1 (default) = title card, HUD, cinematic camera, slow motion, result card; 0 = plain
+#      FX                1 = ATL cinematic world pass (keystone, tilt-shift, haze, bloom; needs a fork with it; default 0)
 # The battle must come from the same engine commit as the renderer (run_battle.py --engine .../OpenRA-release);
 # run_battle.py's default engine (OpenRA-runner) is older and its replays go out of sync.
 # Needs docker (colima is started, and stopped again, if no daemon is running) and python3.
@@ -69,7 +70,7 @@ cp "$BATTLE/map.oramap" "$MAPS/battle.oramap"
 cp "$BATTLE/replay.orarep" "$TMP/in/replay.orarep"
 chmod -R a+rX "$TMP/support" "$TMP/in"
 
-CONTAINER=$(docker create --init --network none -e MOD=atl -e "CINEMATIC=${CINEMATIC:-1}" -e NAME=battle \
+CONTAINER=$(docker create --init --network none -e MOD=atl -e "CINEMATIC=${CINEMATIC:-1}" -e "FX=${FX:-0}" -e NAME=battle \
 	-e MAX_SECONDS=5400 -e "SCENARIO=$TITLE" "$IMAGE" /tmp/in/replay.orarep)
 docker cp "$TMP/support/." "$CONTAINER:/home/app/openra-support/"
 docker cp "$TMP/in" "$CONTAINER:/tmp/in"

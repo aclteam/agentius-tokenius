@@ -30,3 +30,46 @@ ATL_ENGINE_DIR=../openra-spike/OpenRA-fxc demo/render.sh ~/atl-battles/fxc
 ```
 
 The render pipeline ran end to end on this branch (seed 7, 1280x720, 67 s, outcome matched `result.json`). The frames were not inspected by eye, so the look and tuning of the new sprites is unverified.
+
+## Round 2
+
+Plan: [cinematic-round2-plan.md](cinematic-round2-plan.md). Round 1 above is branch `atl-fx-cinematic` @ `af93ca78ba`. Round 2 answers five points of user feedback. All work is cosmetic and must keep the sim unchanged (sync hash `226835676`, seed 12345, default plans). Each package is on its own fork branch off `atl-fx-cinematic`; they are in review, not accepted.
+
+| # | Feedback | Work package | Fork branch @ commit |
+|---|---|---|---|
+| 1 | Camera at a slight angle so soldiers are visible | WP1 camera, post-process pass and review tooling (oblique cell size, keystone, tilt-shift, stills); WP3 redraws the unit art for that angle | `atl-r2-wp1` @ `735422be70`; `atl-r2-wp3` @ `347a221401` |
+| 2 | Blood varies and looks liquid | WP4 blood and FX (more shapes, per-instance rotation/scale/tint, layered wet look, drying) | `atl-r2-wp4` @ `a702adf17b` |
+| 3 | A town, not green grass | WP2 terrain and decor (restyled maps with the terrain-type grid kept cell for cell, render-only decor trait) | `atl-r2-wp2` @ `d4d702e361` + `e90ed16dde` |
+| 4 | It should feel 3D | WP1 (keystone, tilt-shift, haze, bloom), WP2 (baked shadows, tall decor), WP3 (consistent light) | as above |
+| 5 | Higher quality textures | WP2, WP3, WP4 (2x cell, procedural upgrade, optional CC0 sources) | as above |
+
+Integration branch `atl-fx-round2` is being assembled in the fork worktree `OpenRA-r2int`. It is in progress: no integrated build, determinism check or render of the merged result exists yet.
+
+### Render it
+
+Battle and renderer must use the same engine tree. The FX pass is off unless `FX=1`.
+
+```sh
+python3 -I engine/runner/run_battle.py engine/runner/examples/germany.json engine/runner/examples/usa.json \
+  --seed 7 --engine ../openra-spike/OpenRA-r2int --out ~/atl-battles/r2
+ATL_ENGINE_DIR=../openra-spike/OpenRA-r2int FX=1 demo/render.sh ~/atl-battles/r2
+```
+
+`demo/frames.sh` writes stills instead of a video (also `FX=1`).
+
+### Limits, stated plainly
+
+- The village is a restyled map, not a dense town. The terrain types decide movement and the approved rosters, so they did not change.
+- The 3D feel is a diorama: oblique projection, baked shadows and a subtle shader keystone. OpenRA's 2D renderer has no real perspective camera, 3D meshes or real shadows.
+- Frames and sprite looks have been checked only by eye, if at all; nothing is accepted against the human A/B rubric.
+
+### Open decisions
+
+| ID | Decision |
+|---|---|
+| D1 | A new, real town map (`riverside-town`)? It changes Q15 and the approved rosters |
+| D2 | Camera pitch: pick from stills at 60/50/40 degrees |
+| D3 | Art source for textures and units (Q36): procedural only, CC0 packs, or paid AI concept art |
+| D5 | A 2-day Godot viewer spike after round 2, or is oblique 2.5D enough |
+| D6 | Install ffmpeg on the host (`brew install ffmpeg`) |
+| D7 | Render finished videos at 1920x1080 instead of 1280x720 |

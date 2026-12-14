@@ -137,6 +137,22 @@ Assign one person to each track on day one. Keep these owners through the first 
 | V4 | Overlay on the video: names of the two models, army value bars, timer | V1, V3 | Shamil | review | Media command consumes runner strengths and burns the ASS overlay into the captured MP4 with FFmpeg. Docker orchestration tested with mocks. Verify tick-zero alignment on a real render. |
 | V5 | Upload the rendered video to storage / video host | V1 | Shamil | review | Media command uploads to the battle's private replay key and writes the website staging payload. Mocked delivery passed. Verify with private storage and a rendered replay. |
 
+### Phase 4b — Cinematic visuals
+
+Optional polish for the demo video, not on the critical path. Plan: [`cinematic-round2-plan.md`](cinematic-round2-plan.md), results and limits: [`cinematic-fx.md`](cinematic-fx.md). Fork branches live in the private engine fork.
+
+| ID | Task | Depends on | Owner | Status | Notes |
+|---|---|---|---|---|---|
+| C1 | Hillclimb harness: render a battle, score and compare looks (`demo/hillclimb.sh`) | V1 | Akezhan | done | Unit tests pass (`demo/hillclimb/tests`). Human A/B stays the judge. |
+| C2 | Post-grade script (`demo/post_grade.py`) | V1 | Akezhan | review | Unit tests pass. The ffmpeg filter graph has not been run: the host has no ffmpeg. |
+| C3 | FX phase 1: explosions, wrecks, blood | R1 | Akezhan | done | Fork branch `atl-fx-cinematic` @ `af93ca78ba`. Determinism check passed (`sync_hash=226835676`); the Docker mode was not run. |
+| C4 | Round 2 WP1: camera, post-process pass, stills | C3 | Akezhan | review | Fork `atl-r2-wp1` @ `735422be70`. Frames not accepted. |
+| C5 | Round 2 WP2: town terrain and decor | C3 | Akezhan | review | Fork `atl-r2-wp2` @ `d4d702e361`, `e90ed16dde`. Frames not accepted. |
+| C6 | Round 2 WP3: oblique unit art | C3 | Akezhan | review | Fork `atl-r2-wp3` @ `347a221401`. Frames not accepted. |
+| C7 | Round 2 WP4: blood and FX variation | C3 | Akezhan | review | Fork `atl-r2-wp4` @ `a702adf17b`. Frames not accepted. |
+| C8 | Round 2 integration | C4-C7 | Akezhan | in progress | Fork branch `atl-fx-round2` (worktree `OpenRA-r2int`). Needs determinism, `make check` and a render of the merged build. |
+| C9 | Camera director (shot choice and framing) | C8 | Akezhan | todo | Not started. |
+
 ## Phase 5 — Website
 
 | ID | Task | Depends on | Owner | Status | Notes |
