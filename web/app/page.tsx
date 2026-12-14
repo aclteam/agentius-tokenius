@@ -34,7 +34,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
     </div>
     <section className="market-feature" aria-label={featured ? "Featured market" : "Upcoming fight markets"}>
       <div className="feature-copy" data-reveal>
-        <div className="feature-kicker"><span>{featured ? `ATL ${featured.card} / ${featured.slot === 0 ? "Main event" : "Featured matchup"}` : "Featured matchup"}</span>{featured && <MarketBadge status={marketStatus(featured, at)}/>}</div>
+        <div className="feature-kicker"><span>{featured ? `ACL ${featured.card} / ${featured.slot === 0 ? "Main event" : "Featured matchup"}` : "Featured matchup"}</span>{featured && <MarketBadge status={marketStatus(featured, at)}/>}</div>
         <h2>{featured ? featured.title : "The next card is on its way"}</h2>
         {featured ? <>
           <Faceoff matchup={featured} records={records} winner={featured.winner} large/>

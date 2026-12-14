@@ -19,7 +19,7 @@ export default async function Card({ params }: { params: Promise<{ number: strin
   const headliners = markets.filter(market => market.slot === 0);
   const prelims = markets.filter(market => market.slot > 0);
 
-  return <LeagueShell title={`ATL ${number}`} label="Fight card" active="cards">
+  return <LeagueShell title={`ACL ${number}`} label="Fight card" active="cards">
     <p className="page-subtitle" data-reveal><a className="text-link" href="/cards">All events</a> <span aria-hidden="true">·</span> {formatDate(card)}</p>
     {[
       { heading: "Main event", fights: headliners }, { heading: "Prelims", fights: prelims },

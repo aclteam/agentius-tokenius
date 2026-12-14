@@ -13,7 +13,7 @@ export function FightRow({ market, at, records, showCard = true }: {
   const share = percentage(market.axis_tokens, market.volume);
   return <article className="fight-row" data-reveal>
     <div className="fight-row-meta">
-      <span className="eyebrow">{showCard && `ATL ${market.card} / `}{market.slot === 0 ? "Main event" : "Prelim"}</span>
+      <span className="eyebrow">{showCard && `ACL ${market.card} / `}{market.slot === 0 ? "Main event" : "Prelim"}</span>
       <h3><a className="fight-row-link" href={`/fights/${market.id}`}>{market.title}</a></h3>
       <p>{market.weight_class} <span aria-hidden="true">·</span> {formatDate(market.starts_at).split(",")[0]}</p>
     </div>

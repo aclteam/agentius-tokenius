@@ -17,7 +17,7 @@ assert.equal(styles.length, 1, "Review the public stylesheets before exporting")
 const css = await readFile(cssRoot + "/" + styles[0], "utf8");
 assert.doesNotMatch(css, /url\(\s*["']?\//i);
 await writeFile(out + "/arena.css", css);
-const logos = ["atl-mark.webp", "atl-lockup.webp", "favicon.png"];
+const logos = ["acl-mark.webp", "acl-lockup.webp", "favicon.png"];
 await mkdir(out + "/brand");
 for (const file of logos) await copyFile("public/brand/" + file, out + "/brand/" + file);
 
@@ -54,7 +54,7 @@ try {
     await writeFile(out + "/" + path + "index.html", `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · ATL Arena</title>
+<title>${title} · ACL Arena</title>
 <link rel="icon" href="${base}brand/favicon.png">
 <link rel="stylesheet" href="${base}arena.css">
 <script>

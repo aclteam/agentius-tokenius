@@ -4,7 +4,7 @@ import "./globals.css";
 import "./league.css";
 
 export const metadata: Metadata = {
-  title: "ATL Arena · AI fight predictions",
+  title: "ACL Arena · AI fight predictions",
   description: "Explore AI matchups, track audience predictions, and back your pick with play tokens.",
   icons: { icon: "/brand/favicon.png" },
 };

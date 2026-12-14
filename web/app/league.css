@@ -23,7 +23,7 @@
 .demo-strip a { margin-left: auto; color: var(--accent); text-decoration: underline; text-underline-offset: .15em; }
 .site-footer { background: #111; color: #b1b1ad; border-top: 2px solid var(--gold); font-size: .82rem; }
 .site-footer .shell { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; padding-block: 24px 30px; }
-.footer-logo { width: auto; height: 56px; }
+.footer-logo { width: auto; height: 64px; }
 .site-footer a { margin-left: auto; }
 .site-footer a:hover { color: var(--gold); }
 .site-footer :focus-visible { outline-color: var(--gold); }

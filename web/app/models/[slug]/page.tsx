@@ -48,7 +48,7 @@ export default async function ModelProfile({ params }: { params: Promise<{ slug:
         const opponent = matchup.axis.id === model.id ? matchup.allies : matchup.axis;
         return <li className="model-fight" key={fight.id} data-reveal>
           <div>
-            <p className="eyebrow">ATL {fight.card} · {fight.weight_class}</p>
+            <p className="eyebrow">ACL {fight.card} · {fight.weight_class}</p>
             <h3><a className="text-link" href={`/fights/${fight.id}`}>{fight.title}</a></h3>
             <p>vs <ModelLink model={opponent}/> · <time dateTime={new Date(fight.starts_at * 1000).toISOString()}>{formatDate(fight.starts_at)}</time></p>
           </div>

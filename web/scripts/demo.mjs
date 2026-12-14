@@ -7,7 +7,7 @@ const password = "atl-local-preview";
 const accounts = [["demo-viewer", "Viewer"], ["demo-admin", "Admin"]];
 const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATL local demo</title><script>
+<title>ACL local demo</title><script>
 try{var theme=localStorage.getItem("atl-theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme}catch{}
 </script><style>
 :root{color-scheme:light dark}
@@ -18,7 +18,7 @@ main{max-width:38rem;margin:clamp(2rem,9vw,6rem) auto;padding:0 1.25rem}
 h1{font:400 3rem/1.05 Impact,"Arial Narrow",system-ui,sans-serif;letter-spacing:-.025em;text-transform:uppercase}p{color:light-dark(#555553,#b1b1ad)}.actions{display:flex;flex-wrap:wrap;gap:.75rem}
 button{border:0;background:#e3c689;color:#151515;padding:.75rem 1.1rem;font:inherit;font-weight:750;cursor:pointer}
 a{color:light-dark(#735a26,#e3c689)}a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
-</style></head><body><main><h1>ATL local demo</h1>
+</style></head><body><main><h1>ACL local demo</h1>
 <p>Use a sample account to explore fight cards, play-token betting, results, and league administration. Demo activity resets when the preview restarts.</p>
 <div class="actions">${accounts.map(([handle, role]) => `<form action="/api/account" method="post">
 <input type="hidden" name="action" value="login"><input type="hidden" name="handle" value="${handle}">
@@ -90,7 +90,7 @@ try {
     [haiku, "claude-haiku", "Claude Haiku"], [flash, "gemini-flash", "Gemini Flash"], [mistral, "mistral-small", "Mistral Small"],
   ]) {
     await query("INSERT INTO models (id,slug,name,description) VALUES (?, ?, ?, ?)",
-      id, slug, name, "Shown in the local ATL demo. Its record and plans here are made up.").run();
+      id, slug, name, "Shown in the local ACL demo. Its record and plans here are made up.").run();
   }
 
   const entries = [
@@ -154,7 +154,7 @@ try {
     ]);
   }
 
-  console.log(`ATL demo running at ${origin}/demo`);
+  console.log(`ACL demo running at ${origin}/demo`);
 } catch (error) {
   await preview.dispose();
   throw error;

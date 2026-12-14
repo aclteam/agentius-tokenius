@@ -35,14 +35,14 @@ export default async function Events() {
       <h2 data-reveal>{group.label}</h2>
       <div className="event-list">{group.events.map(card => <article className="event-row" key={card.number} data-reveal>
         <div className="event-meta">
-          <p className="eyebrow">ATL {card.number}</p>
+          <p className="eyebrow">ACL {card.number}</p>
           <h3>{card.title ?? "Headliners to be announced"}</h3>
           <p><time dateTime={new Date(card.starts_at * 1000).toISOString()}>{formatDate(card.starts_at)}</time></p>
         </div>
         {card.axis_model !== null && card.weight_class && <Faceoff matchup={{
           ...card, weight_class: card.weight_class,
         }} records={records} winner={card.winner}/>}
-        <a className="button button-secondary event-link" href={`/cards/${card.number}`}>View ATL {card.number} <span aria-hidden="true">↗</span></a>
+        <a className="button button-secondary event-link" href={`/cards/${card.number}`}>View ACL {card.number} <span aria-hidden="true">↗</span></a>
       </article>)}</div>
     </section>) : <p data-reveal>No fight cards have been announced.</p>}
   </LeagueShell>;

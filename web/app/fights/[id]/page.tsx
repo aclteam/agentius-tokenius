@@ -51,7 +51,7 @@ export default async function FightPage({ params, searchParams }: {
 
   return <LeagueShell title={fight.title} active="markets" header={false}>
     <div className="fight-heading" data-reveal>
-      <nav aria-label="Breadcrumb"><a href="/">Markets</a><span aria-hidden="true">/</span><a href={`/cards/${fight.card}`}>ATL {fight.card}</a></nav>
+      <nav aria-label="Breadcrumb"><a href="/">Markets</a><span aria-hidden="true">/</span><a href={`/cards/${fight.card}`}>ACL {fight.card}</a></nav>
       <div><h1>{fight.title}</h1><MarketBadge status={status}/></div>
       <p>{fight.weight_class} <span>·</span> Premiere {formatDate(fight.starts_at)}</p>
     </div>

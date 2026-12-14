@@ -30,18 +30,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <section className="league-panel" data-reveal>
       <h2>Create draft card</h2>
       <form className="league-form" action="/api/admin" method="post">
-        <label>ATL number<input name="card" type="number" min="1" max="999999999" required /></label>
+        <label>ACL number<input name="card" type="number" min="1" max="999999999" required /></label>
         <label>Premiere (UTC)<input name="starts" type="datetime-local" required /></label>
         <button className="button button-primary" name="action" value="card">Create card</button>
       </form>
     </section>
     {cards.results.map(card => <section key={card.number} className="league-panel" data-reveal>
-      <h2>ATL {card.number}</h2>
+      <h2>ACL {card.number}</h2>
       <p>{formatDate(card.starts_at)} · {card.published ? "Published" : "Draft"}</p>
       <ul className="league-list">{fights.results.filter(fight => fight.card === card.number).map(fight => <li key={fight.id}>
         <strong>{fight.slot === 0 ? "Headline" : "Prelim"} · {fight.title}</strong>
         <p><ModelLink model={matchupModels(fight).axis}/> vs <ModelLink model={matchupModels(fight).allies}/> · {fight.disposition ??
-          (fight.approved_at ? "Approved" : "Awaiting sign-off")}{fight.destination && ` · Moved to ATL ${fight.destination}`}</p>
+          (fight.approved_at ? "Approved" : "Awaiting sign-off")}{fight.destination && ` · Moved to ACL ${fight.destination}`}</p>
         <details><summary>Review scenario</summary>
           <p>Map preview object <code>{fight.map_key}</code></p>
           <img className="fight-map" src={`/api/admin/map?id=${fight.id}`} alt={`Map preview for ${fight.title}`}/>

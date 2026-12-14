@@ -32,7 +32,7 @@ export default async function Results() {
     <section className="league-panel">
       <h2 data-reveal>Fight results</h2>
       {fights.results.length ? <div className="event-list">{fights.results.map(f => <article className="event-row" key={f.id} data-reveal>
-        <div className="event-meta"><p className="eyebrow">ATL {f.card}</p><h3>{f.title}</h3></div>
+        <div className="event-meta"><p className="eyebrow">ACL {f.card}</p><h3>{f.title}</h3></div>
         <Faceoff matchup={f} records={models} winner={f.winner}/>
         <a className="button button-secondary event-link" href={`/fights/${f.id}`}>View result <span aria-hidden="true">↗</span></a>
       </article>)}</div> : <p data-reveal>No official results have been released.</p>}
