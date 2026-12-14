@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "crossroads-video",
+  "map_id": "crossroads",
+  "time_limit_s": 90,
+  "historical_context": "A fictional game simulation at a river crossroads between two villages.",
+  "armies": {
+    "axis": {
+      "faction_id": "germany",
+      "units": [
+        {
+          "unit_id": "de_at",
+          "count": 2,
+          "start_zone": "zone:west"
+        },
+        {
+          "unit_id": "de_heavy",
+          "count": 1,
+          "start_zone": "zone:west"
+        },
+        {
+          "unit_id": "de_howitzer",
+          "count": 1,
+          "start_zone": "zone:west"
+        },
+        {
+          "unit_id": "de_medium",
+          "count": 3,
+          "start_zone": "zone:west"
+        },
+        {
+          "unit_id": "de_mg",
+          "count": 3,
+          "start_zone": "zone:west"
+        },
+        {
+          "unit_id": "de_rifle",
+          "count": 6,
+          "start_zone": "zone:west"
+        }
+      ]
+    },
+    "allies": {
+      "faction_id": "usa",
+      "units": [
+        {
+          "unit_id": "us_at",
+          "count": 3,
+          "start_zone": "zone:east"
+        },
+        {
+          "unit_id": "us_heavy",
+          "count": 1,
+          "start_zone": "zone:east"
+        },
+        {
+          "unit_id": "us_howitzer",
+          "count": 1,
+          "start_zone": "zone:east"
+        },
+        {
+          "unit_id": "us_medium",
+          "count": 3,
+          "start_zone": "zone:east"
+        },
+        {
+          "unit_id": "us_mg",
+          "count": 3,
+          "start_zone": "zone:east"
+        },
+        {
+          "unit_id": "us_rifle",
+          "count": 7,
+          "start_zone": "zone:east"
+        }
+      ]
+    }
+  }
+}

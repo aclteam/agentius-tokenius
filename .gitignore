@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 .atl-budget.sqlite3*
+
+# Private staging run and Docker scratch data
+/private/
+/.battle-tmp/

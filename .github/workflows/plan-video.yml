@@ -1,0 +1,74 @@
+name: ATL plan to video
+on:
+  push:
+    branches: [atl-plan-video]
+    paths:
+      - .github/workflows/plan-video.yml
+      - ci/build-release.sh
+      - harness/plan_video.py
+      - demo/crossroads.json
+      - demo/render.sh
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Signed 32-bit simulation seed
+        required: true
+        default: "5"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atl-private-video
+  cancel-in-progress: false
+
+jobs:
+  video:
+    if: github.repository == 'akezhanmussa/agentius-tokenius' && github.event.repository.private && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/atl-plan-video')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build release runner and graphical renderer
+        env:
+          ATL_RELEASE_ARCHIVE: ${{ secrets.ATL_RELEASE_ARCHIVE }}
+        run: |
+          test -n "$ATL_RELEASE_ARCHIVE" || { echo "Missing temporary release link"; exit 1; }
+          export CI_PROJECT_DIR="$GITHUB_WORKSPACE"
+          . ci/build-release.sh
+          echo "ATL_RUNNER_IMAGE=$ATL_RUNNER_IMAGE" >> "$GITHUB_ENV"
+          echo "ATL_RENDER_IMAGE=$ATL_RENDER_IMAGE" >> "$GITHUB_ENV"
+      - name: Check the harness and video tools
+        run: |
+          python3 -B -m unittest discover -s harness
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+      - name: Execute plans and verify cinematic MP4
+        env:
+          ATL_SEED: ${{ inputs.seed || '5' }}
+          ATL_PLANS: ${{ secrets.ATL_PLANS }}
+        run: |
+          umask 077
+          set --
+          if [ -n "$ATL_PLANS" ]; then
+            printf '%s' "$ATL_PLANS" > "$RUNNER_TEMP/plans.json"
+            set -- --plans "$RUNNER_TEMP/plans.json"
+          fi
+          unset ATL_PLANS
+          python3 -B -m harness.plan_video --out private/video --seed "$ATL_SEED" "$@"
+      - name: Save review files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crossroads-video
+          path: |
+            private/video/fight.mp4
+            private/video/video.json
+            private/video/battle/artifacts/result.json
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
