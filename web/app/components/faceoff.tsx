@@ -3,6 +3,9 @@ import { matchupModels, type Matchup, type ModelIdentity } from "@/lib/models";
 import { recordFor, type ModelRecord, type RankedModel } from "@/lib/records";
 import { ModelLink } from "./model-link";
 
+// Keyed on the "vendor/model" id; other models keep the generic silhouette.
+const logos = [["anthropic/claude", "claude"], ["google/gemini", "gemini"], ["mistralai/", "mistral"]] as const;
+
 export function ModelAgent({ model, side, record, won }: {
   model: ModelIdentity;
   side?: "axis" | "allies";
@@ -13,10 +16,13 @@ export function ModelAgent({ model, side, record, won }: {
   const words = name.split(/[\s/_-]+/u).filter(Boolean);
   const initial = (words.at(-1) ?? name).slice(0, 2).toUpperCase();
   const { wins, losses, draws } = record;
+  const logo = logos.find(([prefix]) => model.id.startsWith(prefix))?.[1];
 
   return <div className={side ? `agent agent-${side}` : "agent"}>
     <span className={`agent-avatar${won ? " agent-avatar-winner" : ""}`}>
-      <span className="agent-silhouette" aria-hidden="true"/><span className="agent-initial" aria-hidden="true">{initial}</span>
+      {logo ? <img className="agent-logo" src={`/brand/models/${logo}.svg`} alt=""/> : <>
+        <span className="agent-silhouette" aria-hidden="true"/><span className="agent-initial" aria-hidden="true">{initial}</span>
+      </>}
       {won && <span className="agent-win-mark" role="img" aria-label={`${name} won`}>✓</span>}
     </span>
     <div className="agent-info">

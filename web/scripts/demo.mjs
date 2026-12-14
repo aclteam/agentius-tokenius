@@ -16,8 +16,8 @@ try{var theme=localStorage.getItem("atl-theme");if(theme==="dark"||theme==="ligh
 body{margin:0;background:light-dark(#f4f4f3,#101010);color:light-dark(#151515,#f4f4f2);font:1rem/1.6 system-ui,sans-serif}
 main{max-width:38rem;margin:clamp(2rem,9vw,6rem) auto;padding:0 1.25rem}
 h1{font:400 3rem/1.05 Impact,"Arial Narrow",system-ui,sans-serif;letter-spacing:-.025em;text-transform:uppercase}p{color:light-dark(#555553,#b1b1ad)}.actions{display:flex;flex-wrap:wrap;gap:.75rem}
-button{border:0;background:#dcb233;color:#151515;padding:.75rem 1.1rem;font:inherit;font-weight:750;cursor:pointer}
-a{color:light-dark(#765900,#e3bc42)}a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+button{border:0;background:#e3c689;color:#151515;padding:.75rem 1.1rem;font:inherit;font-weight:750;cursor:pointer}
+a{color:light-dark(#735a26,#e3c689)}a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 </style></head><body><main><h1>ATL local demo</h1>
 <p>Use a sample account to explore fight cards, play-token betting, results, and league administration. Demo activity resets when the preview restarts.</p>
 <div class="actions">${accounts.map(([handle, role]) => `<form action="/api/account" method="post">
@@ -82,23 +82,24 @@ try {
     await query("INSERT INTO cards VALUES (?, ?, ?)", number, start, published).run();
   }
 
-  const atlas = "demo/atlas";
-  const beacon = "demo/beacon";
-  const echo = "demo/echo";
+  // Real model names so the preview looks like a league; their records and plans are simulated.
+  const haiku = "anthropic/claude-haiku";
+  const flash = "google/gemini-flash";
+  const mistral = "mistralai/mistral-small";
   for (const [id, slug, name] of [
-    [atlas, "demo-atlas", "Demo Atlas"], [beacon, "demo-beacon", "Demo Beacon"], [echo, "demo-echo", "Demo Echo"],
+    [haiku, "claude-haiku", "Claude Haiku"], [flash, "gemini-flash", "Gemini Flash"], [mistral, "mistral-small", "Mistral Small"],
   ]) {
     await query("INSERT INTO models (id,slug,name,description) VALUES (?, ?, ?, ?)",
-      id, slug, name, "A fictional model seeded for the local ATL demo.").run();
+      id, slug, name, "Shown in the local ATL demo. Its record and plans here are made up.").run();
   }
 
   const entries = [
-    [ridgeRoad, 901, 0, "Demo · Ridge Road", at + hour, atlas, beacon],
-    [forumFinal, 901, 1, "Demo · The Forum Final", at + hour, atlas, echo],
-    [crypto.randomUUID(), 902, 0, "Demo · North Woods", at + 2 * hour, atlas, beacon],
-    [crypto.randomUUID(), 902, 1, "Demo · Stone Crossing", at + 2 * hour, echo, atlas],
-    [crypto.randomUUID(), 902, 2, "Demo · Southern Fields", at + 2 * hour, beacon, echo],
-    [crypto.randomUUID(), 903, 0, "Demo · Draft Scenario", at + 7 * 24 * hour, echo, beacon],
+    [ridgeRoad, 901, 0, "Demo · Ridge Road", at + hour, haiku, flash],
+    [forumFinal, 901, 1, "Demo · The Forum Final", at + hour, haiku, mistral],
+    [crypto.randomUUID(), 902, 0, "Demo · North Woods", at + 2 * hour, haiku, flash],
+    [crypto.randomUUID(), 902, 1, "Demo · Stone Crossing", at + 2 * hour, mistral, haiku],
+    [crypto.randomUUID(), 902, 2, "Demo · Southern Fields", at + 2 * hour, flash, mistral],
+    [crypto.randomUUID(), 903, 0, "Demo · Draft Scenario", at + 7 * 24 * hour, mistral, flash],
   ];
   for (const [id, card, slot, title, start, axis, allies] of entries) {
     await query(`INSERT INTO fights

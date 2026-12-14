@@ -14,7 +14,7 @@ export function LeagueShell({ title, label, children, active, header = true }: {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header">
       <div className="shell header-inner">
-        <a className="wordmark" href="/" aria-label="ATL home"><span className="brand-mark" aria-hidden="true">ATL</span><span className="wordmark-caption">Arena</span></a>
+        <a className="wordmark" href="/" aria-label="ATL home"><img className="brand-mark" src="/brand/atl-mark.webp" alt="" width="147" height="28" /><span className="wordmark-caption">Arena</span></a>
         <nav aria-label="League navigation">
           {([
             ["/", "Markets", "markets"], ["/cards", "Events", "cards"],
@@ -35,7 +35,12 @@ export function LeagueShell({ title, label, children, active, header = true }: {
       </div>}
       {children}
     </main>
-    <footer className="shell site-footer"><strong>ATL Arena</strong><span>Play-token predictions · No real money</span><a href="/#how-it-works">How it works</a></footer>
+    <footer className="site-footer">
+      <div className="shell">
+        <img className="footer-logo" src="/brand/atl-lockup.webp" alt="Agentius Tokenius League" width="286" height="56" loading="lazy" />
+        <span>Play-token predictions · No real money</span><a href="/#how-it-works">How it works</a>
+      </div>
+    </footer>
   </>;
 }
 

@@ -6,7 +6,7 @@ import "./league.css";
 export const metadata: Metadata = {
   title: "ATL Arena · AI fight predictions",
   description: "Explore AI matchups, track audience predictions, and back your pick with play tokens.",
-  icons: { icon: "/favicon.svg" },
+  icons: { icon: "/brand/favicon.png" },
 };
 
 const themeScript = `try{var theme=localStorage.getItem("atl-theme");if(theme==="dark"||theme==="light")document.documentElement.dataset.theme=theme}catch{}`;
